@@ -1,0 +1,32 @@
+# 密钥与本地配置
+.env
+.env.*
+*.key
+*.pem
+.tokens.json
+.notion_key
+.official_key
+.judge_cred.json
+.cred_id
+
+# 运行数据 / 备份 / 模型缓存
+*.log
+*.sqlite
+*.sqlite-*
+*.vhdx
+embed-models/
+models/
+backups/
+agent-backup-*.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

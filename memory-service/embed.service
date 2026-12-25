@@ -1,0 +1,21 @@
+[Unit]
+Description=Local Chinese Embedding Server (bge-small-zh)
+After=network.target
+
+[Service]
+Type=simple
+# 改成你实际放置 memory-service 的目录
+WorkingDirectory=/opt/personal-agent/memory-service
+Environment=HF_ENDPOINT=https://hf-mirror.com
+# 必填：Dify docker/.env 或 envs/vectorstores/weaviate.env 里的 WEAVIATE_API_KEY
+Environment=WEAVIATE_API_KEY=YOUR_WEAVIATE_API_KEY
+# 可选：Weaviate 容器名（docker ps 查看，Dify 默认 compose 起出来叫 docker-weaviate-1）
+Environment=WEAVIATE_CONTAINER=docker-weaviate-1
+# 可选：模型缓存目录
+Environment=EMBED_CACHE_DIR=/opt/personal-agent/embed-models
+ExecStart=/usr/bin/python3 -u /opt/personal-agent/memory-service/mem_server.py 11435
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

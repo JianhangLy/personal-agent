@@ -1,0 +1,3593 @@
+[
+  {
+    "updatedAt": "2026-12-09T01:58:28.907Z",
+    "createdAt": "2026-12-08T09:48:55.809Z",
+    "id": "6WTYhOJTVQeWip1A",
+    "name": "Personal Agent Core",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "personal-agent",
+          "responseMode": "responseNode",
+          "authentication": "headerAuth",
+          "authenticationHeaderName": "X-Personal-Agent-Key",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.2,
+        "position": [
+          -1200,
+          0
+        ],
+        "id": "Webhook",
+        "name": "Webhook",
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "TajgP1xXjeRa0AjY",
+            "name": "Header Auth account"
+          }
+        },
+        "webhookId": "b33fc1e3-fa04-4a6a-8286-f0efe9f65948"
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst body = $json.body || $json;\nconst headers = $json.headers || {};\nconst uid = String(headers['x-personal-agent-user'] || headers['X-Personal-Agent-User'] || body.user_id || '').trim().slice(0, 200);\nconst action = body.action || '';\nconst qs = $json.query || {};\nconst query = String(body.query || qs.q || qs.query || headers['x-personal-agent-query'] || headers['X-Personal-Agent-Query'] || '').trim().slice(0, 300);\nlet error = '';\nconst keyPattern = /^[a-z][a-z0-9_.:-]{1,119}$/;\nif (action === 'memory.save_fact') {\n  if (!keyPattern.test(body.key || '')) error = 'key 缺失或格式不正确';\n  else if (!String(body.content || '').trim()) error = 'content 不能为空';\n  else if (!String(body.source_quote || '').trim()) error = '普通事实必须携带 source_quote';\n  else if (body.sensitive === true) error = '敏感信息不自动保存';\n} else if (action === 'memory.consolidate_apply' || action === 'memory.save_facts') {\n  const fs = Array.isArray(body.facts) ? body.facts : [];\n  const ms = Array.isArray(body.merges) ? body.merges : [];\n  const hasOld = m => (Array.isArray((m || {}).old_page_ids) && m.old_page_ids.length) || (Array.isArray((m || {}).old_keys) && m.old_keys.length);\n  if (!fs.length && !ms.length) error = 'facts 与 merges 不能同时为空';\n  else if (fs.length + ms.length > 20) error = '一次最多 20 条';\n  else if (fs.some(f => !keyPattern.test(((f || {}).key) || ''))) error = 'facts 中存在 key 缺失或格式不正确';\n  else if (fs.some(f => !String(((f || {}).content) || '').trim())) error = 'facts 中存在 content 为空';\n  else if (fs.some(f => !String(((f || {}).source_quote) || '').trim())) error = 'facts 中每条都必须携带 source_quote';\n  else if (fs.some(f => ((f || {}).sensitive) === true)) error = '敏感信息不自动保存';\n  else if (ms.some(m => !keyPattern.test(((m || {}).key) || ''))) error = 'merges 中存在 key 格式不正确';\n  else if (ms.some(m => !String(((m || {}).content) || '').trim())) error = 'merges 中存在 content 为空';\n  else if (ms.some(m => !String(((m || {}).source_quote) || '').trim())) error = '每组合并必须携带 source_quote';\n  else if (ms.some(m => !hasOld(m))) error = '每组合并必须给出 old_keys 或 old_page_ids';\n  else if (ms.some(m => Array.isArray((m || {}).old_page_ids) && m.old_page_ids.some(x => !/^[0-9a-fA-F-]{32,36}$/.test(String(x))))) error = 'old_page_ids 格式不正确';\n} else if (action === 'memory.confirm_inference') {\n  if (!keyPattern.test(body.key || '')) error = 'key 缺失或格式不正确';\n  else if (!String(body.content || '').trim()) error = 'content 不能为空';\n  else if (body.confirmed !== true) error = '推断必须携带 confirmed=true';\n} else if (action === 'memory.replace') {\n  if (!keyPattern.test(body.key || '')) error = 'key 缺失或格式不正确';\n  else if (!String(body.content || '').trim()) error = 'content 不能为空';\n  else if (!String(body.source_quote || '').trim()) error = '替换记忆必须携带 source_quote';\n  else if (!/^[0-9a-fA-F-]{32,36}$/.test(String(body.old_page_id || ''))) error = 'old_page_id 格式不正确';\n  else if (body.sensitive === true) error = '敏感信息不自动保存';\n} else if (action === 'memory.forget') {\n  if (!/^[0-9a-fA-F-]{32,36}$/.test(String(body.page_id || ''))) error = 'page_id 格式不正确';\n} else if (action === 'memory.restrict') {\n  if (!/^[0-9a-fA-F-]{32,36}$/.test(String(body.page_id || ''))) error = 'memory.restrict 需要合法 page_id';\n  else if (!String(body.boundary_content || '').trim()) error = 'memory.restrict 需要 boundary_content';\n  else if (!/^[a-z0-9_.-]{1,40}$/i.test(String(body.boundary_slug || ''))) error = 'memory.restrict 需要合法 boundary_slug';\n} else if (action === 'decision.record') {\n  if (!/^decision:[a-z0-9_.-]{1,40}$/i.test(String(body.key || ''))) error = 'decision.record 需要合法 key（decision:xxx）';\n  else if (!String(body.content || '').trim()) error = 'decision.record 需要 content';\n  else if (!String(body.source_quote || '').trim()) error = 'decision.record 需要 source_quote';\n} else if (action === 'batch.execute') {\n  const items = body.items;\n  if (!Array.isArray(items) || items.length < 1 || items.length > 10) error = 'batch 需要 1–10 项操作';\n  else {\n    for (const it of items) {\n      const item = it || {};\n      const sub = String(item.action || '');\n      if (!/^[0-9a-fA-F-]{32,36}$/.test(String(item.task_page_id || ''))) { error = 'batch 中某一项的 task_page_id 格式不正确'; break; }\n      if (sub === 'task.set_status') {\n        if (!['Active','Done','Dropped'].includes(String(item.status || ''))) { error = 'batch 中某一项的状态不合法'; break; }\n      } else if (sub === 'plan.update') {\n        if (!String(item.title || '').trim() && !String(item.description || '').trim()) { error = 'batch 中某一项缺少标题和说明'; break; }\n      } else { error = 'batch 中某一项动作不支持'; break; }\n    }\n  }\n} else if (action === 'memory.list') {\n  // 纯读取，无参数\n} else if (action === 'memory.list_all') {\n  // 纯读取，无必填参数\n} else if (action === 'plan.write') {\n  const p = body.plan || {};\n  const id = body.plan_id || '';\n  if (!/^PA-[A-Za-z0-9_-]+-v[1-9]\\d*$/.test(id)) error = 'plan_id 格式不正确';\n  else if (body.confirmed !== true) error = '计划写入必须来自当前编号确认分支';\n  else if (String(body.plan_version || '') !== id.match(/-v(\\d+)$/)[1]) error = 'plan_version 与 plan_id 不一致';\n  else if (p.plan_id && p.plan_id !== id) error = 'plan.plan_id 与当前编号不一致';\n  else if (!String(p.title || '').trim() || !String(p.outcome || '').trim() || !String(p.next_step || '').trim()) error = '计划缺少 title、outcome 或 next_step';\n  else if (!Array.isArray(p.tasks) || p.tasks.length < 1 || p.tasks.length > 20) error = '计划必须包含 1–20 个任务';\n  else if (p.tasks.some(t => !/^[a-z0-9_-]{1,40}$/i.test(t.id || '') || !String(t.title || '').trim() || !String(t.owner || '').trim())) error = '任务必须包含合法 id、title 和 owner';\n} else if (action === 'task.set_status') {\n  if (!/^[0-9a-fA-F-]{32,36}$/.test(String(body.task_page_id || ''))) error = 'task_page_id 格式不正确';\n  else if (!['Active','Done','Dropped'].includes(String(body.status || ''))) error = 'status 只能为 Active、Done 或 Dropped';\n} else if (action === 'plan.update') {\n  if (!/^[0-9a-fA-F-]{32,36}$/.test(String(body.task_page_id || ''))) error = 'task_page_id 格式不正确';\n  else if (!String(body.title || '').trim() && !String(body.description || '').trim()) error = 'title 与 description 至少要有一个';\n  else if (String(body.title || '').length > 200) error = 'title 不能超过 200 字';\n  else if (String(body.description || '').length > 2000) error = 'description 不能超过 2000 字';\n} else if (action === 'execution.query') {\n  if (!/^PA-[A-Za-z0-9_-]+-v[1-9]\\d*$/.test(body.plan_id || '')) error = 'plan_id 格式不正确';\n} else if (action === 'plan.review') {\n  if (body.plan_id && !/^PA-[A-Za-z0-9_-]+-v[1-9]\\d*$/.test(String(body.plan_id))) error = 'plan_id 格式不正确';\n} else if (action === 'profile.write') {\n  const its = Array.isArray(body.items) ? body.items : [];\n  if (!its.length) error = 'profile.write 需要 items 数组';\n  else if (its.length > 20) error = '一次最多 20 条';\n  else if (its.some(f => !keyPattern.test(((f || {}).key) || ''))) error = 'items 中存在 key 格式不正确';\n  else if (its.some(f => !String(((f || {}).content) || '').trim())) error = 'items 中存在 content 为空';\n  else if (its.some(f => !['Profile','Pattern','Inference'].includes(String(((f || {}).type) || '')))) error = 'type 只能是 Profile、Pattern 或 Inference';\n  else if (its.some(f => !String(((f || {}).evidence) || '').trim())) error = '每条必须携带 evidence';\n} else if (action === 'counter.bump') {\n  // 纯计数，无必填参数\n} else if (action === 'inference.resolve') {\n  if (!keyPattern.test(body.key || '')) error = 'key 缺失或格式不正确';\n  else if (typeof body.confirmed !== 'boolean') error = 'confirmed 必须是布尔值';\n} else if (action !== 'context.read') {\n  error = '不支持的 action';\n}\nif (error) return [{json: {action: 'invalid', status: 'Failed', error, message: error}}];\nconst uf = {property:'用户',rich_text:{equals: uid || '__no_user__'}};\nlet queryBody;\nif (action === 'memory.save_facts' || action === 'memory.consolidate_apply') {\n  queryBody = {filter:{and:[{or:[{property:'Status',select:{equals:'Active'}},{property:'Status',select:{equals:'Pending'}}]}, uf]},page_size:100};\n} else if (action === 'memory.save_fact' || action === 'memory.confirm_inference') {\n  queryBody = {filter:{and:[{property:'Key',rich_text:{equals:body.key}},{or:[{property:'Status',select:{equals:'Active'}},{property:'Status',select:{equals:'Pending'}}]}, uf]},page_size:50};\n} else if (action === 'inference.resolve') {\n  queryBody = {filter:{and:[{property:'Key',rich_text:{equals:body.key}},{property:'Status',select:{does_not_equal:'Dropped'}}, uf]},page_size:10};\n} else if (action === 'plan.write') {\n  queryBody = {filter:{and:[{property:'Key',rich_text:{contains:body.plan_id}}, uf]},page_size:100};\n} else if (action === 'execution.query') {\n  queryBody = {filter:{and:[{property:'Key',rich_text:{equals:body.plan_id === '' ? 'x' : ('execution:' + body.plan_id)}}, uf]},page_size:1};\n} else if (action === 'plan.review') {\n  queryBody = body.plan_id\n    ? {filter:{and:[{property:'Key',rich_text:{equals:'plan:' + String(body.plan_id)}}, uf]},page_size:1}\n    : {filter:{and:[{property:'Type',select:{equals:'Plan'}},{property:'Status',select:{equals:'Active'}}, uf]},sorts:[{timestamp:'last_edited_time',direction:'descending'}],page_size:1};\n}\nconst st = x => ({and:[{property:'Status',select:{equals:'Active'}},{property:'Type',select:{equals:x}}]});\nconst activeOr = [st('Fact'), st('Inference'), st('Plan'), st('Task')];\nconst wantExec = /(上次|后来|结果|进展|执行得|做到了|有没有按|怎么样了|执行记录|复盘|回顾|做完了|完成了|执行情况)/.test(String(query || ''));\nif (wantExec) activeOr.push({and:[{property:'Status',select:{does_not_equal:'Dropped'}},{property:'Key',rich_text:{starts_with:'execution:'}}]});\nconst ctxAnd = [uf, {property:'Status',select:{does_not_equal:'Dropped'}}, {or:[{property:'Type',select:{equals:'Fact'}},{property:'Type',select:{equals:'Inference'}},{property:'Type',select:{equals:'Plan'}},{property:'Type',select:{equals:'Task'}},{property:'Type',select:{equals:'Execution'}}]}];\nconst ctxSort = [{timestamp:'last_edited_time',direction:'descending'}];\nconst mkCtx = ts => JSON.stringify({filter:{and:[uf,{property:'Status',select:{does_not_equal:'Dropped'}},{or:ts.map(t=>({property:'Type',select:{equals:t}}))}]},sorts:ctxSort,page_size:100});\nconst ctxBodyMem = mkCtx(['Fact','Inference','Profile','Pattern']);\nconst ctxBodyPln = mkCtx(['Plan','Task','Execution']);\nconst ctxBodyDec = mkCtx(['Decision']);\nconst contextQueryBody = ctxBodyMem;\nconst requestBodyString = action === 'context.read' ? contextQueryBody : JSON.stringify(queryBody);\nconst taskBody = action === 'task.set_status' ? JSON.stringify({properties:{Status:{select:{name: body.status}}}}) : '';\nconst updateProps = {};\nif (action === 'plan.update') {\n  if (String(body.title || '').trim()) updateProps['名称'] = {title:[{text:{content:String(body.title).trim()}}]};\n  if (String(body.description || '').trim()) updateProps['Content'] = {rich_text:[{text:{content:String(body.description).trim()}}]};\n}\nconst taskUpdateBody = action === 'plan.update' ? JSON.stringify({properties: updateProps}) : '';\nconst LIST_ALL_DB = {memory:'NOTION_DB_MEMORY_ID',plan:'NOTION_DB_PLAN_ID',decision:'NOTION_DB_DECISION_ID'};\nconst listAllDbKey = String(body.db || 'memory');\nconst listAllUrl = 'https://api.notion.com/v1/databases/' + (LIST_ALL_DB[listAllDbKey] || LIST_ALL_DB.memory) + '/query';\nconst listAllBody = action === 'memory.list_all' ? JSON.stringify({filter:{and:[{property:'Status',select:{does_not_equal:'Dropped'}}, uf]},page_size:100}) : '';\nconst listBody = action === 'memory.list' ? JSON.stringify({filter:{and:[{or:[{property:'Type',select:{equals:'Fact'}},{property:'Type',select:{equals:'Inference'}}]},{property:'Status',select:{equals:'Active'}}, uf]},sorts:[{timestamp:'last_edited_time',direction:'descending'}],page_size:50}) : '';\nconst decisionBody = action === 'decision.record' ? JSON.stringify({parent:{database_id:'NOTION_DB_DECISION_ID'},properties:{'用户':{rich_text: uid ? [{text:{content: uid}}] : []},'名称':{title:[{text:{content:String(body.title || body.key).slice(0,120)}}]},Type:{select:{name:'Decision'}},Key:{rich_text:[{text:{content:String(body.key)}}]},Status:{select:{name:'Active'}},Content:{rich_text:[{text:{content:String(body.content).slice(0,1700)}}]}},children:[{object:'block',type:'paragraph',paragraph:{rich_text:[{text:{content:'来源原话：'+String(body.source_quote).slice(0,800)}}]}},{object:'block',type:'paragraph',paragraph:{rich_text:[{text:{content:'适用范围：'+String(body.scope||'当前方向').slice(0,300)}}]}}]}) : '';\nconst restrictArchiveBody = action === 'memory.restrict' ? JSON.stringify({properties:{Status:{select:{name:'Dropped'}}}}) : '';\nconst restrictBoundaryBody = action === 'memory.restrict' ? JSON.stringify({parent:{database_id:'NOTION_DB_MEMORY_ID'},properties:{'用户':{rich_text: uid ? [{text:{content: uid}}] : []},'名称':{title:[{text:{content:('协作边界：' + String(body.boundary_title || body.boundary_slug || '')).slice(0,120)}}]},Type:{select:{name:'Fact'}},Key:{rich_text:[{text:{content:'boundary:' + String(body.boundary_slug)}}]},Status:{select:{name:'Active'}},Content:{rich_text:[{text:{content:String(body.boundary_content).slice(0,1700)}}]}}}) : '';\nconst forgetBody = action === 'memory.forget' ? JSON.stringify({properties:{Status:{select:{name:'Dropped'}}}}) : '';\nconst replaceWriteBody = action === 'memory.replace' ? JSON.stringify({parent:{database_id:'NOTION_DB_MEMORY_ID'},properties:{\n  '用户':{rich_text: uid ? [{text:{content: uid}}] : []},\n  '名称':{title:[{text:{content:String(body.name || body.key).slice(0,200)}}]},\n  Type:{select:{name:(body.type === 'Inference' ? 'Inference' : 'Fact')}},\n  Key:{rich_text:[{text:{content:String(body.key)}}]},\n  Status:{select:{name:'Active'}},\n  Content:{rich_text:[{text:{content:String(body.content).slice(0,1900) + '\\n（来源：' + String(body.source_quote).slice(0,300) + '）'}}]}\n}}) : '';\nconst batchItems = action === 'batch.execute' ? (Array.isArray(body.items) ? body.items : []).map(function(it, i){\n  const pid = String((it || {}).task_page_id || '');\n  const url = 'https://api.notion.com/v1/pages/' + pid;\n  if (String((it || {}).action || '') === 'task.set_status') {\n    return {method:'PATCH', url: url, body:{properties:{Status:{select:{name:String(it.status)}}}}, label: '任务项' + (i + 1), value: String(it.status)};\n  }\n  const props = {};\n  if (String((it || {}).title || '').trim()) props['名称'] = {title:[{text:{content:String(it.title).trim()}}]};\n  if (String((it || {}).description || '').trim()) props['Content'] = {rich_text:[{text:{content:String(it.description).trim()}}]};\n  return {method:'PATCH', url: url, body:{properties: props}, label: '任务项' + (i + 1), value: '改名或改说明'};\n}) : [];\nconst SRC = String(headers['x-agent-source'] || headers['X-Agent-Source'] || '').trim();\nconst REAL_UID = 'YOUR_USER_ID';\nconst WRITE_ACTIONS = ['memory.save_fact','memory.confirm_inference','memory.replace','memory.forget','memory.restrict','plan.write','plan.update','task.set_status','batch.execute','decision.record','profile.write','counter.bump','inference.resolve'];\nconst skipWrite = SRC === 'test-runner' && WRITE_ACTIONS.indexOf(action) >= 0;\nconst replaceArchiveBody = action === 'memory.replace' ? JSON.stringify({properties:{Status:{select:{name:'Dropped'}}}}) : '';\nconst profileQueryBody = action === 'profile.write'\n  ? JSON.stringify({filter:{and:[{property:'Status',select:{does_not_equal:'Dropped'}}, uf]},page_size:100})\n  : '';\nconst counterQueryBody = action === 'counter.bump'\n  ? JSON.stringify({filter:{and:[{property:'Key',rich_text:{equals:'meta.turn_counter'}}, uf]},page_size:1})\n  : '';\nreturn [{json: {...body, action, skip_write: skipWrite, profile_query_body: profileQueryBody, counter_query_body: counterQueryBody, queryBody, user_id: uid, ctxBodyMem, ctxBodyPln, ctxBodyDec, contextQueryBody, replace_write_body: replaceWriteBody, replace_archive_body: replaceArchiveBody, restrict_archive_body: restrictArchiveBody, restrict_boundary_body: restrictBoundaryBody, decision_body: decisionBody, batch_items: batchItems, want_exec: wantExec, requestBodyString, task_body: taskBody, task_update_body: taskUpdateBody, list_body: listBody, list_all_url: listAllUrl, list_all_body: listAllBody, list_all_db: listAllDbKey, forget_body: forgetBody, query: query, conversation_id: String(body.conversation_id || '').slice(0,64)}}];\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -980,
+          0
+        ],
+        "id": "Normalize Input",
+        "name": "Normalize Input"
+      },
+      {
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict"
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ String($json.skip_write) }}",
+                      "rightValue": "true",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "dry_run"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict"
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.action }}",
+                      "rightValue": "context.read",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "context.read"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict"
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.action }}",
+                      "rightValue": "^memory\\.(save_facts?|consolidate_apply)$",
+                      "operator": {
+                        "type": "string",
+                        "operation": "regex"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "memory.save_fact"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict"
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.action }}",
+                      "rightValue": "memory.confirm_inference",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "memory.confirm_inference"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict"
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.action }}",
+                      "rightValue": "plan.write",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "plan.write"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict"
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.action }}",
+                      "rightValue": "execution.query",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "execution.query"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict"
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.action }}",
+                      "rightValue": "task.set_status",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "task.set_status"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict"
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.action }}",
+                      "rightValue": "memory.list",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "memory.list"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict"
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.action }}",
+                      "rightValue": "memory.forget",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "memory.forget"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict"
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.action }}",
+                      "rightValue": "plan.review",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "outputKey": "plan.review"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict"
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.action }}",
+                      "rightValue": "plan.update",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "plan.update"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict"
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.action }}",
+                      "rightValue": "memory.replace",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "memory.replace"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict"
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.action }}",
+                      "rightValue": "batch.execute",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "batch.execute"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict"
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.action }}",
+                      "rightValue": "memory.restrict",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "memory.restrict"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict"
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.action }}",
+                      "rightValue": "decision.record",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "decision.record"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict"
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.action }}",
+                      "rightValue": "profile.write",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "profile.write"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict"
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.action }}",
+                      "rightValue": "counter.bump",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "counter.bump"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict"
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.action }}",
+                      "rightValue": "inference.resolve",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "inference.resolve"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict"
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.action }}",
+                      "rightValue": "memory.list_all",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "memory.list_all"
+              }
+            ]
+          },
+          "options": {
+            "fallbackOutput": "extra"
+          }
+        },
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.2,
+        "position": [
+          -740,
+          0
+        ],
+        "id": "Route Action",
+        "name": "Route Action"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.notion.com/v1/databases/NOTION_DB_MEMORY_ID/query",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.ctxBodyMem }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          -470,
+          -500
+        ],
+        "id": "Context Query",
+        "name": "Context Query",
+        "settings": {
+          "alwaysOutputData": true
+        },
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "let ins = [];\ntry { ins = $('Context Merge').all().map(i => i.json || {}); } catch (e) { ins = $input.all().map(i => i.json || {}); }\nlet vec = {};\ntry { vec = $('Memory Vector').first().json || {}; } catch (e) { vec = {}; }\nconst vhits = Array.isArray(vec.hits) ? vec.hits : [];\nconst vecRespOK = Array.isArray(vec.hits);\nconst vecOK = vhits.length > 0;\nconst vscore = {};\nfor (const h of vhits) vscore[h.id] = Number(h.score) || 0;\nconst vtop = vecOK ? Number(vhits[0].score) || 0 : 0;\nconst vth = Math.max(0.55, vtop * 0.85);\nconst bad = ins.find(x => x && x.object === 'error');\nif (bad) return [{json:{action:'context.read',risk:'P0',status:'Failed',error:bad.message,code:bad.code}}];\nconst rawResults = ins.flatMap(r => (r && Array.isArray(r.results)) ? r.results : []);\nlet req = {};\ntry { req = $('Normalize Input').first().json || {}; } catch (e) { req = {}; }\nconst q = String(req.query || '');\nconst text = p => (p?.rich_text || p?.title || []).map(x => x.plain_text || '').join('');\nconst all = rawResults.map(p => ({\n  id: p.id, url: p.url, name: text(p.properties['名称']), type: p.properties.Type?.select?.name || '',\n  key: text(p.properties.Key), status: p.properties.Status?.select?.name || '',\n  content: text(p.properties.Content), last_edited_time: p.last_edited_time\n}));\nconst alive = x => !x.status || x.status === 'Active';\nconst isExec = x => x.type === 'Execution' || String(x.key || '').startsWith('execution:');\nconst isProfile = x => x.type === 'Profile' || x.type === 'Pattern';\nconst memory = all.filter(x => x.type !== 'Task' && !isExec(x) && !isProfile(x) && alive(x));\nconst profiles = all.filter(x => x.type === 'Profile' && alive(x));\nconst patterns = all.filter(x => x.type === 'Pattern' && alive(x));\nconst pendingInf = all.filter(x => (x.type === 'Inference' || x.type === 'Profile' || x.type === 'Pattern') && x.status === 'Pending');\npendingInf.sort((a, b) => String(b.last_edited_time || '').localeCompare(String(a.last_edited_time || '')));\nconst execs = all.filter(x => isExec(x) && x.status !== 'Dropped');\nconst tasks = all.filter(x => x.type === 'Task' && alive(x));\nconst taskCount = tasks.length;\nconst grams = s => { const t = String(s || '').replace(/\\s+/g, ''); const out = new Set(); for (let i = 0; i < t.length - 1; i++) out.add(t.slice(i, i + 2)); return out; };\nconst qg = grams(q);\nconst score = x => {\n  if (!qg.size) return 0;\n  const g = grams((x.name || '') + (x.content || ''));\n  let n = 0;\n  for (const w of qg) if (g.has(w)) n++;\n  return n;\n};\nconst vsOf = x => vscore[x.id] || 0;\nmemory.sort((a, b) => (vsOf(b) - vsOf(a)) || (score(b) - score(a)) || String(b.last_edited_time || '').localeCompare(String(a.last_edited_time || '')));\nconst TOPIC = {\n  career: /工作|求职|职业|面试|简历|就业|毕业|考公|考研|实习|方向|出路/,\n  learning: /学习|课程|技能|练习|PPT|AI|编程|英语|读书|学什么|在学/,\n  exam: /考试|四级|六级|成绩|报名|笔试|复习|刷题|分数|考完/,\n  health: /健康|身体|生病|医院|疼|睡眠|运动|体检|牙|眼睛|难受/,\n  life: /生活|住在|吃饭|做饭|旅行|家人|朋友|感情|房租|近况/,\n  finance: /钱|财务|投资|工资|收入|花销|预算|存款/,\n  project: /项目|开发|需求|上线|代码|进度/,\n  collab: /风格|语气|别啰嗦|不要说|沟通|怎么跟我说话/\n};\nconst VAGUE = /了解我|我的情况|我什么情况|理一下|总结.*我|你还记得|你都记|你记得|你知道我|梳理/;\nconst topicOf = x => {\n  const k = String(x.key || '').toLowerCase();\n  if (k.startsWith('career.')) return 'career';\n  if (k.startsWith('learning.')) return 'learning';\n  if (k.startsWith('exam.')) return 'exam';\n  if (k.startsWith('health.')) return 'health';\n  if (k.startsWith('life.')) return 'life';\n  if (k.startsWith('finance.')) return 'finance';\n  if (k.startsWith('project.')) return 'project';\n  if (k.startsWith('collab.') || k.startsWith('boundary:')) return 'collab';\n  return '';\n};\nconst hitTopics = new Set();\nfor (const t in TOPIC) if (TOPIC[t].test(q)) hitTopics.add(t);\nconst COLLOQ = [\n [/手头紧|缺钱|没钱|花超|月光|生活费|攒钱|工资/, 'finance'],\n [/牙|根管|体检|失眠|睡不好|熬夜/, 'health'],\n [/面试|offer|投简历|找工作|上班|实习|职场/, 'career'],\n [/做饭|炒菜|租房|房租|出去逛|旅行|旅游/, 'life'],\n [/小组|作业|项目进度|需求/, 'project'],\n [/刷题|背单词|复习|考试|分数/, 'exam']\n];\nfor (const pair of COLLOQ) if (pair[0].test(q)) hitTopics.add(pair[1]);\nconst vague = VAGUE.test(q);\nconst mgmt = /忘掉|忘记|别记|不要记|不用记|删掉|过时|归档|清理|记错|不准|不再适用|当时的想法|降级|限制/.test(q);\nconst level = x => {\n  const k = String(x.key || '');\n  if (k === 'core.summary' || k.startsWith('boundary:') || k.startsWith('preauth:') || x.type === 'Decision') return 2;\n  if (vague) return 2;\n  const tp = topicOf(x);\n  if (tp && hitTopics.has(tp)) return 2;\n  if (score(x) >= 3) return 2;\n  if (vecOK) {\n    const vs = vscore[x.id] || 0;\n    if (vs >= vth) return 2;\n    if (vs >= 0.52) return 1;\n    return 0;\n  }\n  if (score(x) >= 2) return 2;\n  return 0;\n};\nconst must = memory.filter(x => level(x) === 2);\nconst nameOnly = memory.filter(x => level(x) < 2 && String(x.key || '') !== 'core.summary');\nconst cap = vague ? 60 : 30;\nconst keep = must.slice(0, cap);\nconst plans = keep.filter(x => x.type === 'Plan');\nconst facts = keep.filter(x => (x.type === 'Fact' || x.type === 'Inference') && String(x.key || '') !== 'core.summary');\nconst factLimit = vague ? 60 : 24;\nif (facts.length > factLimit) nameOnly.push(...facts.slice(factLimit));\nconst bounds = keep.filter(x => String(x.key || '').startsWith('boundary:'));\nconst styleRows = memory.filter(x => String(x.key || '').startsWith('collab.'));\nconst preauth = keep.filter(x => String(x.key || '').startsWith('preauth:'));\nconst decisions = keep.filter(x => x.type === 'Decision');\nconst lines = [];\nconst stripMeta = s => String(s || '').split('\\n').filter(l => !/^(证据：|置信度：)/.test(l)).join(' ').trim();\nif (profiles.length || patterns.length) {\n  const pl = profiles.map(p => '· ' + stripMeta(p.content).slice(0, 160)).join('\\n');\n  const pt = patterns.map(p => '· ' + stripMeta(p.content).slice(0, 160)).join('\\n');\n  lines.push('【我对你的理解】（每轮都适用，用来判断和共情；不要原文背诵，不要主动说\"我分析出你……\"）' +\n    (pl ? '\\n画像：\\n' + pl : '') + (pt ? '\\n模式：\\n' + pt : ''));\n}\nif (pendingInf.length) {\n  const LAYER = {Profile: '画像', Pattern: '模式', Inference: '推断'};\n  lines.push('【待你确认的推断】（都还没得到你确认，只能在对话自然相关时用一句话顺带问，不要一次问完，也不当事实用；标了「画像」「模式」的是更高一层的判断，确认后会长期影响我怎么理解你，措辞更要慎重）' +\n    pendingInf.slice(0, 3).map((x, i) => '\\n' + (i + 1) + '. [' + (LAYER[x.type] || '推断') + '] key=' + x.key + '｜' + stripMeta(x.content).slice(0, 120)).join(''));\n}\nconst coreRow = keep.find(x => String(x.key || '') === 'core.summary');\nif (coreRow) {\n  const coreDays = Math.max(0, Math.floor((Date.now() - (Date.parse(coreRow.last_edited_time || '') || Date.now())) / 86400000));\n  lines.push('核心摘要（模型维护，更新于 ' + coreDays + ' 天前）：\\n' + String(coreRow.content || '').slice(0, 600));\n}\nif (!vecRespOK) lines.push('（本轮记忆语义检索不可用，只按字面匹配展开记忆，换了说法的相关记忆可能没展开。用户问的事如果没出现在下面，只能说本轮没查到，不要断言没记过。）');\nif (bounds.length) lines.push('协作边界（必须遵守）：' + bounds.map(p => String(p.content || p.name || '').slice(0, 70)).join('；'));\nif (styleRows.length) lines.push('协作风格（每轮都适用，与话题无关）：' + styleRows.map(p => String(p.content || p.name || '').slice(0, 80)).join('；'));\nif (preauth.length) lines.push('有效预授权：' + preauth.map(p => String(p.content || p.name || '').slice(0, 70)).join('；'));\nplans.slice(0, 3).forEach(p => lines.push('计划：' + (p.name || '') + '（' + (p.status || '') + '）'));\nconst wantKeys = all.length > 40 || /整理记忆|合并记忆|清理记忆|记忆太多|记忆条数|合并一下|精简记忆|记忆乱/.test(q);\nfacts.slice(0, factLimit).forEach(f => lines.push((wantKeys ? '[' + (f.key || '') + '] ' : '') + (f.name || f.key || '') + '：' + String(f.content || '').slice(0, 140)));\ndecisions.slice(0, 2).forEach(d => lines.push('已记录的决策：' + (d.name || '') + '（' + String(d.last_edited_time || '').slice(0, 10) + '）' + String(d.content || '').split('\\n')[0].slice(0, 90)));\nconst ql = String(q || '');\nconst nowTs = Date.now();\nconst idleOf = t => Math.max(0, Math.floor((nowTs - (Date.parse(t.last_edited_time || '') || nowTs)) / 86400000));\nconst _hit = t => {\n  const nm = String(t.name || '');\n  let best = 0;\n  for (let L = Math.min(8, nm.length); L >= 2; L--) {\n    for (let i = 0; i + L <= nm.length; i++) if (ql.includes(nm.slice(i, i + L))) { best = L; break; }\n    if (best) break;\n  }\n  return best;\n};\nconst taskSorted = tasks.slice().sort((a, b) => {\n  const d = _hit(b) - _hit(a);\n  if (d) return d;\n  return String(b.last_edited_time || '').localeCompare(String(a.last_edited_time || ''));\n});\nconst taskSlice = taskSorted.slice(0, 24);\nconst nameCount = {}; taskSlice.forEach(t => { const n0 = t.name || ''; nameCount[n0] = (nameCount[n0] || 0) + 1; });\nconst nameSeen = {};\nconst taskKeep = taskSlice.map(t => { let n0 = t.name || ''; if (nameCount[n0] > 1) { nameSeen[n0] = (nameSeen[n0] || 0) + 1; n0 = n0 + '#' + nameSeen[n0]; } return {...t, name: n0, idle_days: idleOf(t), stalled: idleOf(t) >= 2}; });\nconst stalled = taskKeep.filter(t => t.stalled).sort((a, b) => b.idle_days - a.idle_days);\nif (stalled.length) lines.unshift('停滞任务（≥2天无更新）：' + stalled.slice(0, 3).map(t => (t.name || '') + ' 已' + t.idle_days + '天').join('；'));\nif (/任务|标记|完成|进度|改成|状态|做完/.test(q) && taskKeep.length) lines.push('任务ID对照（payload.task_page_id 直接复制这里的 id）：' + taskKeep.slice(0, 6).map(t => (t.name || '') + '=' + t.id).join('；') + (taskKeep.length > 6 ? '；其余 ' + (taskKeep.length - 6) + ' 条按名字问' : ''));\nif (taskCount > taskKeep.length) lines.push('注意：另有 ' + (taskCount - taskKeep.length) + ' 条任务没有列出，要动它们先按名字查。');\nif (nameOnly.length) {\n  const capN = mgmt ? 60 : 24;\n  const shown = nameOnly.slice(0, capN);\n  const names = shown.map(x => String(x.name || x.key || '').trim()).filter(Boolean);\n  if (names.length) {\n    const list = mgmt ? shown.map(x => String(x.name || x.key || '').trim() + '=' + x.id).join('、') : names.join('、');\n    lines.push('另有 ' + nameOnly.length + ' 条记忆与本轮话题无关，未展开：' + list + '。' + (mgmt ? '本轮是记忆管理指令，等号后面是它的 page_id，要归档或替换哪条就原样复制那个 id。' : '') + '用户若问到其中某项，按名字再查，不要说没有记录。');\n  }\n  if (nameOnly.length > shown.length) lines.push('其余 ' + (nameOnly.length - shown.length) + ' 条更早的记录也未展开。');\n}\nif (all.length > 40) { lines.unshift('【记忆库规模】当前长期记忆 Active 有 ' + all.length + ' 条，已超过 40 条合并线。本轮照常回答用户的问题，不要打断；本轮必须按【记忆合并】规则判断一次可合并的条目并输出 memory_merges，在回答末尾用一句话说明你合并了哪几条。'); }\nif (wantKeys) lines.push('（本轮每条记忆前的方括号是它的 key，合并时 old_keys 必须原样复制这里出现的 key。）');\nconst summary = lines.join('\\n').slice(0, (vague || mgmt) ? 6000 : 1600);\nconst _hist = ins.find(x => x && Array.isArray(x.hits));\nlet _hn = '';\nif (_hist && _hist.hits.length) {\n  _hn = '\\n\\n【按你的提问检索到的早期原文】\\n' + _hist.hits.map(h => '（' + String(h.t || '').slice(0, 16) + '）用户：' + String(h.q || '') + '\\n我：' + String(h.a || '')).join('\\n') + '\\n（真实历史原文，用来核对细节；只引用需要的那几句，不要整段复述。）';\n}\nreturn [{json:{action:'context.read',risk:'P0',status:'Succeeded',count:keep.length,total:all.length,omitted_tasks:Math.max(0, taskCount - taskKeep.length),summary: (summary + _hn).slice(0, (vague || mgmt) ? 9000 : 4200),records:keep,tasks:taskKeep,preauth:preauth.map(p=>p.content||p.name||''),executions:(req.want_exec ? execs : []).slice(0,3).map(x=>({name:x.name,status:x.status,content:String(x.content||'').slice(0,180),last_edited_time:x.last_edited_time})),q, vec:{ok:vecOK, top:Math.round(vtop*10000)/10000, th:Math.round(vth*10000)/10000, ms:vec.ms||0, hits:vhits.length}}}];\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -220,
+          -500
+        ],
+        "id": "Context Format",
+        "name": "Context Format"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ $json }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          30,
+          -500
+        ],
+        "id": "Respond Context",
+        "name": "Respond Context"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.notion.com/v1/databases/NOTION_DB_MEMORY_ID/query",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($json.queryBody) }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          -470,
+          -200
+        ],
+        "id": "Memory Query",
+        "name": "Memory Query",
+        "settings": {
+          "alwaysOutputData": true
+        },
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst req = $('Normalize Input').first().json;\nconst q = $input.first().json;\nconst db = 'NOTION_DB_MEMORY_ID';\nconst uid = String(req.user_id || '');\nif (q.object === 'error') return [{json:{method:'GET',url:`https://api.notion.com/v1/databases/${db}`,body:{}}}];\n\nconst items = [];\nif (Array.isArray(req.merges)) items.push(...req.merges);\nif (Array.isArray(req.facts)) items.push(...req.facts);\nif (!items.length) items.push({key: req.key, name: req.name, content: req.content, source_quote: req.source_quote, scope: req.scope});\nconst type = req.action === 'memory.confirm_inference' ? 'Inference' : 'Fact';\n\nconst pages = (q.results || []).map(p => ({\n  id: p.id,\n  key: (p.properties.Key?.rich_text || []).map(x => x.plain_text || '').join(''),\n  keepType: (p.properties.Type?.select?.name || ''),\n  keepStatus: (p.properties.Status?.select?.name || '')\n}));\n\nconst writes = [];\nconst seen = new Set();\nfor (const f of items) {\n  const key = String(f.key || '').trim();\n  if (!key || seen.has(key)) continue;\n  seen.add(key);\n  const title = String(f.name || key).slice(0, 200);\n  const rawContent = String(f.content || '').slice(0, 1700);\n  const isSummary = key === 'core.summary';\n  const content = (!isSummary && f.source_quote && !rawContent.includes('依据：'))\n    ? `${rawContent}\\n依据：${String(f.source_quote).slice(0, 180)}` : rawContent;\n  const props = {\n    '用户': {rich_text: uid ? [{text: {content: uid}}] : []},\n    '名称': {title: [{text: {content: title}}]},\n    Type: {select: {name: type}},\n    Key: {rich_text: [{text: {content: key}}]},\n    Status: {select: {name: 'Active'}},\n    Content: {rich_text: [{text: {content}}]}\n  };\n  const rows = pages.filter(p => p.key === key);\n  if (!rows.length) {\n    writes.push({json: {method: 'POST', url: 'https://api.notion.com/v1/pages', body: {\n      parent: {database_id: db}, properties: props,\n      children: isSummary ? [] : [\n        {object: 'block', type: 'paragraph', paragraph: {rich_text: [{text: {content: `来源原话：${String(f.source_quote || '经用户确认的推断').slice(0, 1800)}`}}]}},\n        {object: 'block', type: 'paragraph', paragraph: {rich_text: [{text: {content: `适用范围：${String(f.scope || '当前协作').slice(0, 1800)}`}}]}}\n      ]\n    }}});\n  } else {\n    const keepType = rows[0].keepType || type;\n    const nextStatus = req.action === 'memory.confirm_inference' ? 'Active' : (rows[0].keepStatus || 'Active');\n    writes.push({json: {method: 'PATCH', url: `https://api.notion.com/v1/pages/${rows[0].id}`, body: {properties: Object.assign({}, props, {Type: {select: {name: keepType}}, Status: {select: {name: nextStatus}}})}}});\n    for (const old of rows.slice(1)) {\n      writes.push({json: {method: 'PATCH', url: `https://api.notion.com/v1/pages/${old.id}`, body: {properties: {Status: {select: {name: 'Superseded'}}}}}});\n    }\n  }\n}\nconst writtenIds = new Set(writes.map(w => { const m = /\\/pages\\/([^/?]+)/.exec(w.json.url || ''); return m ? m[1] : null; }).filter(Boolean));\nconst archiveIds = Array.isArray(req.archive_ids) ? req.archive_ids.slice() : [];\nif (Array.isArray(req.merges)) for (const m of req.merges) {\n  if (!m) continue;\n  if (Array.isArray(m.old_page_ids)) archiveIds.push(...m.old_page_ids);\n  if (Array.isArray(m.old_keys)) for (const ok of m.old_keys) {\n    const hit = pages.find(p => p.key === String(ok || '').trim());\n    if (hit) archiveIds.push(hit.id);\n  }\n}\nconst archived = new Set();\nfor (const aid of archiveIds) {\n  const id = String(aid || '').trim();\n  if (!id || writtenIds.has(id) || archived.has(id)) continue;\n  archived.add(id);\n  writes.push({json: {method: 'PATCH', url: `https://api.notion.com/v1/pages/${id}`, body: {properties: {Status: {select: {name: 'Superseded'}}}}}});\n}\nif (!writes.length) writes.push({json: {method: 'GET', url: `https://api.notion.com/v1/databases/${db}`, body: {}}});\nreturn writes;\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -220,
+          -200
+        ],
+        "id": "Memory Build Writes",
+        "name": "Memory Build Writes"
+      },
+      {
+        "parameters": {
+          "method": "={{ $json.method }}",
+          "url": "={{ $json.url }}",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($json.body) }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          30,
+          -200
+        ],
+        "id": "Memory Write",
+        "name": "Memory Write",
+        "settings": {
+          "alwaysOutputData": true
+        },
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst req = $('Normalize Input').first().json;\nconst q = $('Memory Query').first().json;\nif (q.object === 'error') return [{json:{action:req.action,status:'Failed',error:q.message,code:q.code}}];\nconst pages = $input.all().map(i => i.json).filter(r => r.object === 'page').map(p => ({\n  id:p.id,url:p.url,key:(p.properties.Key?.rich_text || []).map(x=>x.plain_text||'').join(''),\n  type:p.properties.Type?.select?.name || '',status:p.properties.Status?.select?.name || ''\n}));\nconst total = $input.all().length;\nconst status = pages.length === total ? 'Succeeded' : pages.length ? 'Partial' : 'Failed';\nconst keys = Array.isArray(req.merges) ? req.merges.map(f => f.key) : (Array.isArray(req.facts) ? req.facts.map(f => f.key) : [req.key]);\nreturn [{json:{action:req.action,status,key:req.key,keys,saved:pages.filter(p=>p.status==='Active').length,pages,error:status==='Succeeded'?undefined:'部分或全部 Notion 写入失败'}}];\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          280,
+          -200
+        ],
+        "id": "Memory Result",
+        "name": "Memory Result"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ $json }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          530,
+          -200
+        ],
+        "id": "Respond Memory",
+        "name": "Respond Memory"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.notion.com/v1/databases/NOTION_DB_PLAN_ID/query",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($json.queryBody) }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          -470,
+          180
+        ],
+        "id": "Plan Query",
+        "name": "Plan Query",
+        "settings": {
+          "alwaysOutputData": true
+        },
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst req = $('Normalize Input').first().json;\nconst q = $input.first().json;\nconst db = 'NOTION_DB_PLAN_ID';\nconst uid = String(req.user_id || '');\nif (q.object === 'error') return [{json:{method:'GET',url:`https://api.notion.com/v1/databases/${db}`,body:{}}}];\nconst rows = q.results || [];\nconst planKey = `plan:${req.plan_id}`;\nconst existing = rows.find(p => (p.properties.Key?.rich_text || []).map(x=>x.plain_text||'').join('') === planKey);\nif (existing) return [{json:{method:'GET',url:`https://api.notion.com/v1/pages/${existing.id}`,body:{}}}];\nconst p = req.plan;\nreturn [{json:{method:'POST',url:'https://api.notion.com/v1/pages',body:{\n  parent:{database_id:db},\n  properties:{\n    '用户':{rich_text: uid ? [{text:{content: uid}}] : []},\n    '名称':{title:[{text:{content:String(p.title).slice(0,200)}}]},\n    Type:{select:{name:'Plan'}},Key:{rich_text:[{text:{content:planKey}}]},Status:{select:{name:'Active'}},\n    Content:{rich_text:[{text:{content:`成果：${p.outcome}\\n下一步：${p.next_step}`.slice(0,1900)}}]}\n  },\n  children:[{object:'block',type:'paragraph',paragraph:{rich_text:[{text:{content:JSON.stringify(p).slice(0,1900)}}]}}]\n}}}];\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -220,
+          180
+        ],
+        "id": "Plan Ensure Plan",
+        "name": "Plan Ensure Plan"
+      },
+      {
+        "parameters": {
+          "method": "={{ $json.method }}",
+          "url": "={{ $json.url }}",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($json.body) }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          30,
+          180
+        ],
+        "id": "Plan Write Plan",
+        "name": "Plan Write Plan",
+        "settings": {
+          "alwaysOutputData": true
+        },
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst req = $('Normalize Input').first().json;\nconst q = $('Plan Query').first().json;\nconst plan = $input.first().json;\nconst db = 'NOTION_DB_PLAN_ID';\nconst uid = String(req.user_id || '');\nconst rows = q.results || [];\nconst exec = rows.find(p => (p.properties.Key?.rich_text || []).map(x=>x.plain_text||'').join('') === `execution:${req.plan_id}`);\nif (q.object === 'error' || plan.object !== 'page') return [{json:{method:'GET',url:`https://api.notion.com/v1/databases/${db}`,body:{}}}];\nif (exec) return [{json:{method:'GET',url:`https://api.notion.com/v1/pages/${exec.id}`,body:{}}}];\nreturn req.plan.tasks.map(t => ({json:{method:'POST',url:'https://api.notion.com/v1/pages',body:{\n  parent:{database_id:db},properties:{\n    '用户':{rich_text: uid ? [{text:{content: uid}}] : []},\n    '名称':{title:[{text:{content:String(t.title).slice(0,200)}}]},Type:{select:{name:'Task'}},\n    Key:{rich_text:[{text:{content:`task:${req.plan_id}:${t.id}`}}]},Status:{select:{name:'Active'}},\n    Content:{rich_text:[{text:{content:`负责人：${({'user':'你','agent':'我在对话内','agent_exec':'我（需你授权）'})[t.owner] || t.owner}\\n${String(t.description || '')}`.slice(0,1900)}}]},\n    Parent:{relation:[{id:plan.id}]}\n  }\n}}}));\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          280,
+          180
+        ],
+        "id": "Plan Build Tasks",
+        "name": "Plan Build Tasks"
+      },
+      {
+        "parameters": {
+          "method": "={{ $json.method }}",
+          "url": "={{ $json.url }}",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($json.body) }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          530,
+          180
+        ],
+        "id": "Plan Write Tasks",
+        "name": "Plan Write Tasks",
+        "settings": {
+          "alwaysOutputData": true
+        },
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst req = $('Normalize Input').first().json;\nconst q = $('Plan Query').first().json;\nconst plan = $('Plan Write Plan').first().json;\nconst db = 'NOTION_DB_PLAN_ID';\nconst uid = String(req.user_id || '');\nconst rows = q.results || [];\nconst exec = rows.find(p => (p.properties.Key?.rich_text || []).map(x=>x.plain_text||'').join('') === `execution:${req.plan_id}`);\nif (q.object === 'error' || plan.object !== 'page') return [{json:{method:'GET',url:`https://api.notion.com/v1/databases/${db}`,body:{}}}];\nif (exec) return [{json:{method:'GET',url:`https://api.notion.com/v1/pages/${exec.id}`,body:{}}}];\nconst responses = $('Plan Write Tasks').all().map(i=>i.json);\nconst succeeded = responses.filter(r=>r.object==='page').length;\nconst failed = responses.length - succeeded;\nconst status = failed === 0 ? 'Succeeded' : succeeded ? 'Partial' : 'Failed';\nconst summary = `计划：${req.plan.title}\\n任务成功：${succeeded}；失败：${failed}\\n执行状态：${status}`;\nreturn [{json:{method:'POST',url:'https://api.notion.com/v1/pages',body:{\n  parent:{database_id:db},properties:{\n    '用户':{rich_text: uid ? [{text:{content: uid}}] : []},\n    '名称':{title:[{text:{content:`执行记录 ${req.plan_id}`}}]},Type:{select:{name:'Execution'}},\n    Key:{rich_text:[{text:{content:`execution:${req.plan_id}`}}]},Status:{select:{name:status}},\n    Content:{rich_text:[{text:{content:summary.slice(0,1900)}}]},Parent:{relation:[{id:plan.id}]}\n  },\n  children:[{object:'block',type:'paragraph',paragraph:{rich_text:[{text:{content:JSON.stringify(responses).slice(0,1900)}}]}}]\n}}}];\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          780,
+          180
+        ],
+        "id": "Plan Build Execution",
+        "name": "Plan Build Execution"
+      },
+      {
+        "parameters": {
+          "method": "={{ $json.method }}",
+          "url": "={{ $json.url }}",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($json.body) }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          1030,
+          180
+        ],
+        "id": "Plan Write Execution",
+        "name": "Plan Write Execution",
+        "settings": {
+          "alwaysOutputData": true
+        },
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst req = $('Normalize Input').first().json;\nconst q = $('Plan Query').first().json;\nconst plan = $('Plan Write Plan').first().json;\nif (q.object === 'error') return [{json:{action:'plan.write',risk:'P1',status:'Failed',plan_id:req.plan_id,error:q.message}}];\nif (plan.object !== 'page') return [{json:{action:'plan.write',risk:'P1',status:'Failed',plan_id:req.plan_id,error:plan.message || 'Plan 创建失败'}}];\nconst taskResponses = $('Plan Write Tasks').all().map(i=>i.json);\nconst tasks = taskResponses.filter(r=>r.object==='page' && r.properties.Type?.select?.name==='Task').map(p=>({id:p.id,url:p.url,key:(p.properties.Key?.rich_text||[]).map(x=>x.plain_text||'').join('')}));\nconst execution = $input.first().json;\nconst execPage = execution.object==='page' && execution.properties.Type?.select?.name==='Execution' ? execution : null;\nconst failedTasks = execution.object === 'page' && taskResponses[0]?.id === execution.id ? 0 : Math.max(0, taskResponses.length - tasks.length);\nreturn [{json:{\n  action:'plan.write',risk:'P1',status:(tasks.length>0&&failedTasks>0)?'Partial':(execPage?.properties.Status?.select?.name || 'Failed'),plan_id:req.plan_id,\n  deduplicated:q.results.some(p=>(p.properties.Key?.rich_text||[]).map(x=>x.plain_text||'').join('')===`execution:${req.plan_id}`),\n  plan_page:{id:plan.id,url:plan.url},tasks,failed_tasks:failedTasks,\n  execution:execPage?{id:execPage.id,url:execPage.url,content:(execPage.properties.Content?.rich_text||[]).map(x=>x.plain_text||'').join('')}:null,\n  error:execPage?undefined:'执行记录创建失败'\n}}];\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1280,
+          180
+        ],
+        "id": "Plan Result",
+        "name": "Plan Result"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ $json }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          1530,
+          180
+        ],
+        "id": "Respond Plan",
+        "name": "Respond Plan"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.notion.com/v1/databases/NOTION_DB_PLAN_ID/query",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($json.queryBody) }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          -470,
+          500
+        ],
+        "id": "Execution Query",
+        "name": "Execution Query",
+        "settings": {
+          "alwaysOutputData": true
+        },
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst req = $('Normalize Input').first().json;\nconst r = $input.first().json;\nif (r.object === 'error') return [{json:{action:'execution.query',risk:'P0',status:'Failed',plan_id:req.plan_id,error:r.message}}];\nconst p = (r.results || [])[0];\nif (!p) return [{json:{action:'execution.query',risk:'P0',status:'Failed',plan_id:req.plan_id,error:'未找到执行记录'}}];\nconst text = prop => (prop?.rich_text || prop?.title || []).map(x=>x.plain_text||'').join('');\nreturn [{json:{action:'execution.query',risk:'P0',status:p.properties.Status?.select?.name || 'Failed',plan_id:req.plan_id,execution:{id:p.id,url:p.url,name:text(p.properties['名称']),content:text(p.properties.Content),last_edited_time:p.last_edited_time}}}];\n"
+        },
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -220,
+          500
+        ],
+        "id": "Execution Format",
+        "name": "Execution Format"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ $json }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          30,
+          500
+        ],
+        "id": "Respond Execution",
+        "name": "Respond Execution"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ $json }}",
+          "options": {
+            "responseCode": 400
+          }
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          -470,
+          760
+        ],
+        "id": "Respond Error",
+        "name": "Respond Error"
+      },
+      {
+        "parameters": {
+          "method": "PATCH",
+          "url": "=https://api.notion.com/v1/pages/{{ $json.task_page_id }}",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.task_body }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "id": "8f3ed2a8-f311-4b9a-aa46-bc4adfd4f6e8",
+        "name": "Task Status Patch",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          1500,
+          1200
+        ],
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "onError": "continueRegularOutput",
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst req = $('Normalize Input').first().json;\nconst r = $input.first().json || {};\nconst ok = r && r.object === 'page' && r.id;\nif (!ok) {\n  return [{json:{action:'task.set_status',risk:'P1',status:'Failed',task_page_id:req.task_page_id,error:(r && (r.message || r.code)) || 'Notion 未返回页面对象',raw:JSON.stringify(r).slice(0,300)}}];\n}\nreturn [{json:{action:'task.set_status',risk:'P1',status:'Succeeded',task_page_id:req.task_page_id,task_name:String(req.task_name||''),new_status:(r.properties && r.properties.Status && r.properties.Status.select && r.properties.Status.select.name) || req.status,url:r.url}}];\n"
+        },
+        "id": "5115e400-fd4f-4a5f-80d1-2a5e6e155665",
+        "name": "Task Status Result",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1720,
+          1200
+        ],
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ $json }}",
+          "options": {}
+        },
+        "id": "728d8577-c3c4-41bb-a08e-18f3681c8880",
+        "name": "Respond Task Status",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          1940,
+          1200
+        ],
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "=https://api.notion.com/v1/databases/NOTION_DB_MEMORY_ID/query",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.list_body }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "id": "b1000000-0000-4000-8000-000000000001",
+        "name": "Memory List Query",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          1500,
+          1320
+        ],
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "onError": "continueRegularOutput",
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst r = $input.first().json || {};\nif (!r || r.object === 'error') {\n  const msg = (r && (r.message || r.code)) || 'Notion 查询失败';\n  return [{json:{action:'memory.list',risk:'P0',status:'Failed',count:0,error:msg,text:'读取记忆失败：' + msg}}];\n}\nconst rows = (r.results || []).filter(p => p && p.id);\nconst pick = (p, name) => {\n  const x = (p.properties || {})[name];\n  if (!x) return '';\n  if (x.type === 'title') return (x.title || []).map(t => t.plain_text).join('');\n  if (x.type === 'rich_text') return (x.rich_text || []).map(t => t.plain_text).join('');\n  if (x.type === 'select') return x.select ? x.select.name : '';\n  return '';\n};\nconst items = rows.map(p => ({id:p.id, name:pick(p,'名称'), type:pick(p,'Type'), key:pick(p,'Key'), content:pick(p,'Content'), created_time:p.created_time||p.last_edited_time||'', edited_time:p.last_edited_time||''}));\nif (!items.length) return [{json:{action:'memory.list',risk:'P0',status:'Succeeded',count:0,items:[],text:'目前没有保存任何长期记忆。'}}];\nconst evidence = s => { const ls = String(s||'').split('\\n'); const m = ls.find(l => l.indexOf('依据：') === 0); return m ? m.slice(3).trim() : ''; };\nconst lines = items.map(function(x,i){\n  const ev = evidence(x.content);\n  const kind = String(x.type||'') === 'Inference' ? '推断' : '事实';\n  const head = String(x.content||'').split('\\n')[0].slice(0,200);\n  return (i+1) + '. [' + kind + '] ' + x.name + '（key: ' + x.key + '；记录于 ' + String(x.created_time||'').slice(0,10) + '）\\n   ' + head + '\\n   依据：' + (ev || '该条没有留存原话（早期记录）');\n});\nreturn [{json:{action:'memory.list',risk:'P0',status:'Succeeded',count:items.length,items,text:'下面是当前保存的全部 ' + items.length + ' 条长期记忆，每条带记录日期、依据原话和“事实/推断”标注。你问的那条判断，依据就在里面，可以直接核对；清单里找不到依据的，是我当时推断的，不算记忆。\\n' + lines.join('\\n')}}];\n"
+        },
+        "id": "b1000000-0000-4000-8000-000000000002",
+        "name": "Memory List Format",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1720,
+          1320
+        ],
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ $json }}",
+          "options": {}
+        },
+        "id": "b1000000-0000-4000-8000-000000000003",
+        "name": "Respond Memory List",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          1940,
+          1320
+        ],
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "method": "PATCH",
+          "url": "=https://api.notion.com/v1/pages/{{ $json.page_id }}",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.forget_body }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "id": "b1000000-0000-4000-8000-000000000004",
+        "name": "Memory Forget Patch",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          1500,
+          1440
+        ],
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "onError": "continueRegularOutput",
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst req = $('Normalize Input').first().json;\nconst r = $input.first().json || {};\nconst ok = r && r.object === 'page' && r.id;\nif (!ok) {\n  return [{json:{action:'memory.forget',risk:'P2',status:'Failed',page_id:req.page_id,error:(r && (r.message || r.code)) || 'Notion 未返回页面对象',raw:JSON.stringify(r).slice(0,300)}}];\n}\nreturn [{json:{action:'memory.forget',risk:'P2',status:'Succeeded',page_id:req.page_id,new_status:'Dropped'}}];\n"
+        },
+        "id": "b1000000-0000-4000-8000-000000000005",
+        "name": "Memory Forget Result",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1720,
+          1440
+        ],
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ $json }}",
+          "options": {}
+        },
+        "id": "b1000000-0000-4000-8000-000000000006",
+        "name": "Respond Memory Forget",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          1940,
+          1440
+        ],
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.notion.com/v1/databases/NOTION_DB_PLAN_ID/query",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($json.queryBody) }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "id": "review_plan_query",
+        "name": "Review Plan Query",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          -470,
+          880
+        ],
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst r = $input.first().json;\nconst db = 'NOTION_DB_PLAN_ID';\nif (r.object === 'error' || !(r.results || []).length) {\n  return [{json:{method:'GET',url:`https://api.notion.com/v1/databases/${db}`,body:{},__fail:(r.message||'没有找到可复盘的计划')}}];\n}\nconst plan = r.results[0];\nreturn [{json:{method:'POST',url:`https://api.notion.com/v1/databases/${db}/query`,body:{\n  filter:{and:[{property:'Parent',relation:{contains:plan.id}},{property:'Type',select:{equals:'Task'}}]},page_size:100}}}];\n"
+        },
+        "id": "review_build_tasks",
+        "name": "Review Build Tasks",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -250,
+          880
+        ]
+      },
+      {
+        "parameters": {
+          "method": "={{ $json.method }}",
+          "url": "={{ $json.url }}",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($json.body) }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "id": "review_task_query",
+        "name": "Review Task Query",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          -30,
+          880
+        ],
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst ni = $('Normalize Input').first().json;\nconst p = $('Review Plan Query').first().json;\nconst db = 'NOTION_DB_PLAN_ID';\nconst txt = prop => ((prop?.rich_text) || (prop?.title) || []).map(x => x.plain_text || '').join('');\nconst plan = (p.results || [])[0];\nif (!plan) return [{json:{method:'GET',url:`https://api.notion.com/v1/databases/${db}`,body:{}}}];\nconst key = ((plan.properties.Key?.rich_text) || []).map(x => x.plain_text || '').join('');\nreturn [{json:{method:'POST',url:`https://api.notion.com/v1/databases/${db}/query`,body:{\n  filter:{property:'Key',rich_text:{equals:'execution:' + key.replace(/^plan:/,'')}},page_size:1}}}];\n"
+        },
+        "id": "review_build_exec",
+        "name": "Review Build Exec",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          190,
+          880
+        ]
+      },
+      {
+        "parameters": {
+          "method": "={{ $json.method }}",
+          "url": "={{ $json.url }}",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($json.body) }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "id": "review_exec_query",
+        "name": "Review Exec Query",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          410,
+          880
+        ],
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst req = $('Normalize Input').first().json;\nconst p = $('Review Plan Query').first().json;\nconst t = $('Review Task Query').first().json;\nconst e = $('Review Exec Query').first().json;\nconst txt = prop => ((prop?.rich_text) || (prop?.title) || []).map(x => x.plain_text || '').join('');\nconst plan = (p.results || [])[0];\nif (!plan) return [{json:{action:'plan.review',risk:'P0',status:'Failed',error:'没有找到可复盘的计划（可能还没有写过任何计划）'}}];\nconst key = txt(plan.properties.Key);\nconst created = plan.created_time;\nconst tasks = (t.results || []).map(x => {\n  const owner = (txt(x.properties.Content).match(/负责人：([^\\n]*)/) || [])[1] || '';\n  return {title: txt(x.properties['名称']), status: x.properties.Status?.select?.name || '', owner,\n          updated: x.last_edited_time, page_id: x.id};\n});\nconst exec = (e.results || [])[0];\nconst untouched = tasks.filter(x => x.status === 'Active' && (new Date(x.updated) - new Date(created)) < 120000).length;\nreturn [{json:{action:'plan.review',risk:'P0',status:'OK',\n  plan:{id:plan.id,url:plan.url,plan_id:key.replace(/^plan:/,''),name:txt(plan.properties['名称']),\n        goal:txt(plan.properties.Content),notion_status:plan.properties.Status?.select?.name||'',\n        created_time:created,last_edited_time:plan.last_edited_time},\n  tasks,\n  execution: exec ? {status:exec.properties.Status?.select?.name||'',content:txt(exec.properties.Content),time:exec.last_edited_time} : null,\n  stats:{total:tasks.length,done:tasks.filter(x=>x.status==='Done').length,\n         active:tasks.filter(x=>x.status==='Active').length,\n         dropped:tasks.filter(x=>x.status==='Dropped').length,untouched}\n}}];\n"
+        },
+        "id": "review_format",
+        "name": "Review Format",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          630,
+          880
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ $json }}",
+          "options": {}
+        },
+        "id": "respond_review",
+        "name": "Respond Review",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          850,
+          880
+        ]
+      },
+      {
+        "parameters": {
+          "method": "PATCH",
+          "url": "=https://api.notion.com/v1/pages/{{ $json.task_page_id }}",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.task_update_body }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "id": "74c752d0-df02-4f62-9ddb-aca418e9b87a",
+        "name": "Task Update Patch",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          1500,
+          1380
+        ],
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "onError": "continueRegularOutput",
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst req = $('Normalize Input').first().json;\nconst r = $input.first().json || {};\nconst ok = r && r.object === 'page' && r.id;\nif (!ok) {\n  return [{json:{action:'plan.update',risk:'P1',status:'Failed',task_page_id:req.task_page_id,error:(r && (r.message || r.code)) || 'Notion 未返回页面对象',raw:JSON.stringify(r).slice(0,300)}}];\n}\nconst p = r.properties || {};\nconst title = (p['名称'] && p['名称'].title || []).map(x => x.plain_text || '').join('');\nconst desc = (p['Content'] && p['Content'].rich_text || []).map(x => x.plain_text || '').join('');\nreturn [{json:{action:'plan.update',risk:'P1',status:'Succeeded',task_page_id:req.task_page_id,title,description:desc,url:r.url}}];\n"
+        },
+        "id": "29da93ec-5ce6-4fa1-a692-ed775eae3171",
+        "name": "Task Update Result",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1720,
+          1380
+        ],
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ $json }}",
+          "options": {}
+        },
+        "id": "bc292459-21f4-4abb-be09-264444cfd567",
+        "name": "Respond Task Update",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          1940,
+          1380
+        ],
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.notion.com/v1/pages",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $('Normalize Input').first().json.replace_write_body }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "id": "repwrite",
+        "name": "Replace Write",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          5600,
+          1100
+        ],
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "method": "PATCH",
+          "url": "={{ 'https://api.notion.com/v1/pages/' + $('Normalize Input').first().json.old_page_id }}",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $('Normalize Input').first().json.replace_archive_body }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "id": "reparc",
+        "name": "Replace Archive",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          5800,
+          1100
+        ],
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst req = $('Normalize Input').first().json;\nconst w = $('Replace Write').first().json || {};\nconst a = $('Replace Archive').first().json || {};\nconst wOk = w.object === 'page' && !!w.id;\nconst aOk = a.object === 'page' && !!a.id;\nconst status = wOk && aOk ? 'Succeeded' : (wOk || aOk ? 'Partial' : 'Failed');\nconst msg = status === 'Succeeded' ? '已写入新的一条，并把旧的那条归档' : (wOk ? '新记录已写入，但旧记录没有归档成功，需要手动处理' : '新记录没有写入成功，旧记录未改动');\nreturn [{json:{action:'memory.replace',risk:'P1',status,key:req.key,new_page_id:wOk?w.id:'',archived_page_id:aOk?a.id:'',message:msg,error:status==='Succeeded'?undefined:msg}}];\n"
+        },
+        "id": "repres",
+        "name": "Replace Result",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          6000,
+          1100
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ $json }}",
+          "options": {}
+        },
+        "id": "represp",
+        "name": "Respond Replace",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          6200,
+          1100
+        ]
+      },
+      {
+        "id": "batchprep1",
+        "name": "Batch Prepare",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -120,
+          1240
+        ],
+        "parameters": {
+          "jsCode": "const norm = $('Normalize Input').first().json;\nconst items = norm.batch_items || [];\nif (!items.length) return [{json:{__empty:true}}];\nreturn items.map(function(x){ return {json: x}; });"
+        }
+      },
+      {
+        "id": "batchhttp1",
+        "name": "Batch HTTP",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          100,
+          1240
+        ],
+        "parameters": {
+          "method": "={{ $json.method }}",
+          "url": "={{ $json.url }}",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($json.body) }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "id": "batchres1",
+        "name": "Batch Result",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          320,
+          1240
+        ],
+        "parameters": {
+          "jsCode": "const norm = $('Normalize Input').first().json;\nconst plan = norm.batch_items || [];\nconst res = $input.all().map(function(i){ return i.json || {}; });\nconst ok = [];\nconst bad = [];\nres.forEach(function(r, idx){\n  const src = plan[idx] || {};\n  if (r.object === 'page' && r.id) ok.push({label: src.label || '', value: src.value || ''});\n  else bad.push({label: src.label || '', value: src.value || '', error: r.message || r.code || '未知错误'});\n});\nconst status = bad.length === 0 ? 'Succeeded' : (ok.length ? 'Partial' : 'Failed');\nconst head = status === 'Succeeded'\n  ? '全部完成：' + ok.length + ' 项都已写入'\n  : (status === 'Partial' ? '部分完成：成功 ' + ok.length + ' 项，失败 ' + bad.length + ' 项，失败的部分没有写入，不能当作已完成' : '全部失败：' + bad.length + ' 项都没有写入');\nconst detail = bad.length ? '；失败明细：' + bad.map(function(b){ return b.label + '（' + b.error + '）'; }).join('；') : '';\nreturn [{json:{action:'batch.execute', risk:'P1', status:status, total: plan.length, succeeded: ok.length, failed: bad.length, results: ok, failures: bad, message: head + detail}}];"
+        }
+      },
+      {
+        "id": "respondbatch1",
+        "name": "Respond Batch",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          540,
+          1240
+        ],
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ $json }}",
+          "options": {}
+        }
+      },
+      {
+        "parameters": {
+          "method": "PATCH",
+          "url": "=https://api.notion.com/v1/pages/{{ $json.page_id }}",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.restrict_archive_body }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "id": "c2000000-0000-4000-8000-000000000001",
+        "name": "Restrict Archive",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          2380,
+          1180
+        ],
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "onError": "continueRegularOutput",
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.notion.com/v1/pages",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $('Normalize Input').first().json.restrict_boundary_body }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "id": "c2000000-0000-4000-8000-000000000002",
+        "name": "Restrict Boundary",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          2600,
+          1180
+        ],
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "onError": "continueRegularOutput",
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst req = $('Normalize Input').first().json;\nlet a = {};\ntry { a = $('Restrict Archive').first().json || {}; } catch (e) { a = {}; }\nconst b = $input.first().json || {};\nconst okA = a && a.object === 'page' && a.id;\nconst okB = b && b.object === 'page' && b.id;\nconst errA = okA ? '' : ((a && (a.message || a.code)) || '原记忆未归档');\nconst errB = okB ? '' : ((b && (b.message || b.code)) || '协作边界未写入');\nif (okA && okB) {\n  return [{json:{action:'memory.restrict',risk:'P1',status:'Succeeded',archived_page_id:req.page_id,boundary_page_id:b.id,boundary_key:'boundary:'+String(req.boundary_slug),message:'已归档原记忆，并写入协作边界'}}];\n}\nreturn [{json:{action:'memory.restrict',risk:'P1',status:(okA||okB)?'Partial':'Failed',archived:okA,boundary_written:okB,archived_page_id:req.page_id,boundary_page_id:okB?b.id:'',error:[errA,errB].filter(Boolean).join('；'),message:(okA||okB)?'只完成了一部分，不能当作全部完成':'两项都没有完成'}}];\n"
+        },
+        "id": "c2000000-0000-4000-8000-000000000003",
+        "name": "Restrict Result",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2820,
+          1180
+        ],
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.notion.com/v1/pages",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.decision_body }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "id": "c3000000-0000-4000-8000-000000000001",
+        "name": "Decision Write",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          2380,
+          1360
+        ],
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "onError": "continueRegularOutput",
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst req = $('Normalize Input').first().json;\nconst r = $input.first().json || {};\nconst ok = r && r.object === 'page' && r.id;\nif (!ok) return [{json:{action:'decision.record',risk:'P1',status:'Failed',key:req.key,error:(r && (r.message || r.code)) || 'Notion 未返回页面'}}];\nreturn [{json:{action:'decision.record',risk:'P1',status:'Succeeded',key:req.key,page_id:r.id,message:'决策已记录'}}];\n"
+        },
+        "id": "c3000000-0000-4000-8000-000000000002",
+        "name": "Decision Result",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2600,
+          1360
+        ],
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.notion.com/v1/databases/NOTION_DB_PLAN_ID/query",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $('Normalize Input').first().json.ctxBodyPln }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          -250,
+          -620
+        ],
+        "id": "ctx_q_plan",
+        "name": "Context Query Plan",
+        "settings": {
+          "alwaysOutputData": true
+        },
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.notion.com/v1/databases/NOTION_DB_DECISION_ID/query",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $('Normalize Input').first().json.ctxBodyDec }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          -250,
+          -420
+        ],
+        "id": "ctx_q_dec",
+        "name": "Context Query Dec",
+        "settings": {
+          "alwaysOutputData": true
+        },
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "mode": "append",
+          "numberInputs": 4,
+          "options": {}
+        },
+        "id": "ctx_merge",
+        "name": "Context Merge",
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3,
+        "position": [
+          -30,
+          -520
+        ],
+        "credentials": {}
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ { action: $json.action, status: 'Succeeded', dry_run: true, skipped: true, message: '测试模式：写入已跳过' } }}",
+          "options": {}
+        },
+        "id": "29d93c96-a7aa-41a7-ad17-6420c76ffe83",
+        "name": "Respond Dry Run",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          -600,
+          2600
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "http://YOUR_HOST_IP:8791/search",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({ conversation_id: $('Normalize Input').first().json.conversation_id, q: $('Normalize Input').first().json.query }) }}",
+          "options": {
+            "timeout": 8000,
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          -470,
+          -140
+        ],
+        "id": "History Query",
+        "name": "History Query",
+        "settings": {
+          "alwaysOutputData": true
+        },
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "http://YOUR_HOST_IP:8793/search",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({ q: $('Normalize Input').first().json.query, items: $('Context Merge').all().flatMap(r => (r && r.json && Array.isArray(r.json.results)) ? r.json.results : []).filter(p => (((p.properties || {}).Type || {}).select || {}).name !== 'Task' && ((((p.properties || {}).Status || {}).select || {}).name || 'Active') === 'Active').map(p => ({ id: p.id, key: (((p.properties || {}).Key || {}).rich_text || []).map(x => x.plain_text || '').join(''), name: (((p.properties || {})['名称'] || {}).title || []).map(x => x.plain_text || '').join(''), content: (((p.properties || {}).Content || {}).rich_text || []).map(x => x.plain_text || '').join(''), edited: p.last_edited_time })) }) }}",
+          "options": {
+            "timeout": 30000,
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          -300,
+          60
+        ],
+        "id": "mem_vec",
+        "name": "Memory Vector",
+        "settings": {
+          "alwaysOutputData": true
+        },
+        "onError": "continueRegularOutput",
+        "executeOnce": true
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.notion.com/v1/databases/NOTION_DB_MEMORY_ID/query",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.profile_query_body }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          1500,
+          2400
+        ],
+        "id": "96b92ef3-8388-4213-b0bd-715dd4c9f768",
+        "name": "Profile Query",
+        "settings": {
+          "alwaysOutputData": true
+        },
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst req = $('Normalize Input').first().json;\nconst q = $input.first().json;\nconst db = 'NOTION_DB_MEMORY_ID';\nconst uid = String(req.user_id || '');\nif (q.object === 'error') return [{json:{method:'GET',url:`https://api.notion.com/v1/databases/${db}`,body:{}}}];\n\nconst items = Array.isArray(req.items) ? req.items : [];\nconst pages = (q.results || []).map(p => ({\n  id: p.id,\n  key: (p.properties.Key?.rich_text || []).map(x => x.plain_text || '').join('')\n}));\n\nconst writes = [];\nconst seen = new Set();\nfor (const f of items) {\n  const key = String(f.key || '').trim();\n  if (!key || seen.has(key)) continue;\n  seen.add(key);\n  const type = String(f.type);\n  const status = String(f.status || '') === 'Pending' ? 'Pending' : 'Active';\n  const confidence = String(f.confidence || '中').slice(0, 10);\n  const evidence = String(f.evidence || '').slice(0, 400);\n  const rawContent = String(f.content || '').slice(0, 1400);\n  const content = rawContent + '\\n证据：' + evidence + '\\n置信度：' + confidence;\n  const props = {\n    '用户': {rich_text: uid ? [{text:{content: uid}}] : []},\n    '名称': {title:[{text:{content: String(f.name || key).slice(0,200)}}]},\n    Type: {select:{name: type}},\n    Key: {rich_text:[{text:{content: key}}]},\n    Status: {select:{name: status}},\n    Content: {rich_text:[{text:{content: content.slice(0,1900)}}]}\n  };\n  const rows = pages.filter(p => p.key === key);\n  if (!rows.length) {\n    writes.push({json:{method:'POST', url:'https://api.notion.com/v1/pages', body:{\n      parent:{database_id: db}, properties: props,\n      children:[{object:'block', type:'paragraph', paragraph:{rich_text:[{text:{content:'证据原文：' + evidence}}]}}]\n    }}});\n  } else {\n    writes.push({json:{method:'PATCH', url:`https://api.notion.com/v1/pages/${rows[0].id}`, body:{properties: props}}});\n    for (const old of rows.slice(1)) {\n      writes.push({json:{method:'PATCH', url:`https://api.notion.com/v1/pages/${old.id}`, body:{properties:{Status:{select:{name:'Superseded'}}}}}});\n    }\n  }\n}\nif (!writes.length) writes.push({json:{method:'GET', url:`https://api.notion.com/v1/databases/${db}`, body:{}}});\nreturn writes;\n"
+        },
+        "id": "9034ca5d-b200-491e-bb6b-c31a8fa8129a",
+        "name": "Profile Build Writes",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1720,
+          2400
+        ]
+      },
+      {
+        "parameters": {
+          "method": "={{ $json.method }}",
+          "url": "={{ $json.url }}",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($json.body) }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          1940,
+          2400
+        ],
+        "id": "ee8a234d-9dcc-4bde-8ec8-fd8be75b9148",
+        "name": "Profile Write",
+        "settings": {
+          "alwaysOutputData": true
+        },
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst req = $('Normalize Input').first().json;\nconst q = $('Profile Query').first().json;\nif (q.object === 'error') return [{json:{action:'profile.write', risk:'P1', status:'Failed', error:q.message, code:q.code}}];\nconst rows = $input.all().map(i => i.json || {});\nconst pages = rows.filter(r => r.object === 'page').map(p => ({\n  id: p.id,\n  key: (p.properties.Key?.rich_text || []).map(x => x.plain_text || '').join(''),\n  type: p.properties.Type?.select?.name || '',\n  status: p.properties.Status?.select?.name || ''\n}));\nconst total = rows.length;\nconst status = pages.length === total ? 'Succeeded' : pages.length ? 'Partial' : 'Failed';\nreturn [{json:{action:'profile.write', risk:'P1', status, saved: pages.length, keys: pages.map(p => p.key), pages,\n  error: status === 'Succeeded' ? undefined : '部分或全部写入失败'}}];\n"
+        },
+        "id": "5b311d6e-7291-467d-b22c-be87a1816d48",
+        "name": "Profile Result",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2160,
+          2400
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ $json }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          2380,
+          2400
+        ],
+        "id": "2c2cc7fa-6fed-4109-92ff-c1a636205325",
+        "name": "Respond Profile"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.notion.com/v1/databases/NOTION_DB_MEMORY_ID/query",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.counter_query_body }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          1500,
+          2700
+        ],
+        "id": "d9899f43-6a52-4c82-b854-76facce69a72",
+        "name": "Counter Query",
+        "settings": {
+          "alwaysOutputData": true
+        },
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst req = $('Normalize Input').first().json;\nconst q = $input.first().json;\nconst db = 'NOTION_DB_MEMORY_ID';\nconst uid = String(req.user_id || '');\nconst threshold = Math.max(1, Math.min(200, Number(req.threshold) || 15));\nconst row = (q.results || [])[0];\nlet count = 0;\nif (row) {\n  const txt = (row.properties.Content?.rich_text || []).map(x => x.plain_text || '').join('');\n  const m = /count=(\\d+)/.exec(txt);\n  count = m ? Number(m[1]) : 0;\n}\nconst next = count + 1;\nconst shouldUpdate = next >= threshold;\nconst finalCount = shouldUpdate ? 0 : next;\nconst props = {\n  '用户': {rich_text: uid ? [{text:{content: uid}}] : []},\n  '名称': {title:[{text:{content:'对话轮次计数'}}]},\n  Type: {select:{name:'Meta'}},\n  Key: {rich_text:[{text:{content:'meta.turn_counter'}}]},\n  Status: {select:{name:'Active'}},\n  Content: {rich_text:[{text:{content:'count=' + finalCount + '\\nthreshold=' + threshold}}]}\n};\nconst meta = {count: finalCount, threshold: threshold, should_update: shouldUpdate, turns_since_update: next};\nif (row) return [{json:{method:'PATCH', url:`https://api.notion.com/v1/pages/${row.id}`, body:{properties: props}, _meta: meta}}];\nreturn [{json:{method:'POST', url:'https://api.notion.com/v1/pages', body:{parent:{database_id: db}, properties: props}, _meta: meta}}];\n"
+        },
+        "id": "19df0501-2aba-4763-8984-bf04f3d362b2",
+        "name": "Counter Build",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1720,
+          2700
+        ]
+      },
+      {
+        "parameters": {
+          "method": "={{ $json.method }}",
+          "url": "={{ $json.url }}",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($json.body) }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          1940,
+          2700
+        ],
+        "id": "8363a67c-bd2e-40ab-a0fb-e21d61c4e00c",
+        "name": "Counter Write",
+        "settings": {
+          "alwaysOutputData": true
+        },
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst req = $('Normalize Input').first().json;\nlet meta = {};\ntry { meta = $('Counter Build').first().json._meta || {}; } catch (e) { meta = {}; }\nconst r = $input.first().json || {};\nconst ok = r && r.object === 'page' && r.id;\nreturn [{json:{action:'counter.bump', risk:'P0', status: ok ? 'Succeeded' : 'Failed',\n  count: meta.count, threshold: meta.threshold, should_update: !!meta.should_update,\n  turns_since_update: meta.turns_since_update,\n  error: ok ? undefined : ((r && (r.message || r.code)) || '计数写入失败')}}];\n"
+        },
+        "id": "e5650083-25de-4f95-b4b2-8828ec46ceed",
+        "name": "Counter Result",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2160,
+          2700
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ $json }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          2380,
+          2700
+        ],
+        "id": "1aa1a3f7-9a97-452b-96d0-8f4dc66d7b4e",
+        "name": "Respond Counter"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.notion.com/v1/databases/NOTION_DB_MEMORY_ID/query",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($json.queryBody) }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          1500,
+          3000
+        ],
+        "id": "30d45826-0543-4d54-85db-7be24a500356",
+        "name": "Inference Resolve Query",
+        "settings": {
+          "alwaysOutputData": true
+        },
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst req = $('Normalize Input').first().json;\nconst q = $input.first().json;\nconst db = 'NOTION_DB_MEMORY_ID';\nconst rows = (q.results || []);\nconst key = String(req.key || '');\nconst confirmed = req.confirmed === true;\nconst newStatus = confirmed ? 'Active' : 'Dropped';\nif (q.object === 'error' || !rows.length) {\n  return [{json:{method:'GET', url:`https://api.notion.com/v1/databases/${db}`, body:{}, _none:true, _key:key, _status:newStatus, _confirmed:confirmed}}];\n}\nconst props = {Status:{select:{name:newStatus}}};\nreturn rows.map(r => ({json:{method:'PATCH', url:`https://api.notion.com/v1/pages/${r.id}`, body:{properties:props}, _none:false, _key:key, _status:newStatus, _confirmed:confirmed}}));\n"
+        },
+        "id": "92700754-5836-463e-b9c2-56b0d15b2253",
+        "name": "Inference Resolve Build",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1720,
+          3000
+        ]
+      },
+      {
+        "parameters": {
+          "method": "={{ $json.method }}",
+          "url": "={{ $json.url }}",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($json.body) }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          1940,
+          3000
+        ],
+        "id": "ade2672b-3e4c-43bc-883a-01b505cb288b",
+        "name": "Inference Resolve Write",
+        "settings": {
+          "alwaysOutputData": true
+        },
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "parameters": {
+          "jsCode": "\nconst req = $('Normalize Input').first().json;\nlet meta = {};\ntry { meta = $('Inference Resolve Build').first().json || {}; } catch (e) { meta = {}; }\nconst rows = $input.all().map(i => i.json || {}).filter(r => r.object === 'page');\nconst none = meta._none === true;\nreturn [{json:{action:'inference.resolve', risk:'P1',\n  status: none ? 'NotFound' : (rows.length ? 'Succeeded' : 'Failed'),\n  key: meta._key || String(req.key || ''), confirmed: meta._confirmed === true,\n  new_status: meta._status || '', pages: rows.length,\n  error: none ? '没找到这条推断（key 不对或已被处理过）' : undefined}}];\n"
+        },
+        "id": "6a1ba2b1-437e-4741-8fc1-f2c37924a234",
+        "name": "Inference Resolve Result",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2160,
+          3000
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ $json }}",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          2380,
+          3000
+        ],
+        "id": "88da1891-bfdd-45f4-a61a-5da1cfbdd660",
+        "name": "Respond Inference Resolve"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $json.list_all_url }}",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "notionApi",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Notion-Version",
+                "value": "2022-06-28"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json.list_all_body }}",
+          "options": {
+            "response": {
+              "response": {
+                "neverError": true,
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "id": "2f2b3812-d22d-4aba-a8fd-cb689b7b9b67",
+        "name": "Memory List All Query",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.5,
+        "position": [
+          1500,
+          3240
+        ],
+        "credentials": {
+          "notionApi": {
+            "id": "RwF0pBrIAy3FXvRs",
+            "name": "Notion account"
+          }
+        },
+        "onError": "continueRegularOutput",
+        "retryOnFail": true,
+        "maxTries": 3,
+        "waitBetweenTries": 2000
+      },
+      {
+        "id": "3d7c4d7a-6998-4468-b411-69b80ecbb480",
+        "name": "Memory List All Format",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1720,
+          3240
+        ],
+        "parameters": {
+          "jsCode": "const r = $input.first().json || {};\nif (!r || r.object === 'error') {\n  const msg = (r && (r.message || r.code)) || 'Notion 查询失败';\n  return [{json:{action:'memory.list_all',risk:'P0',status:'Failed',count:0,items:[],error:msg}}];\n}\nconst rows = (r.results || []).filter(p => p && p.id);\nconst pick = (p, name) => {\n  const x = (p.properties || {})[name];\n  if (!x) return '';\n  if (x.type === 'title') return (x.title || []).map(t => t.plain_text).join('');\n  if (x.type === 'rich_text') return (x.rich_text || []).map(t => t.plain_text).join('');\n  if (x.type === 'select') return x.select ? x.select.name : '';\n  return '';\n};\nconst items = rows.map(p => ({\n  id: p.id, name: pick(p, '名称'), type: pick(p, 'Type'), key: pick(p, 'Key'),\n  status: pick(p, 'Status'), content: pick(p, 'Content'), edited_time: p.last_edited_time || ''\n}));\nlet db = 'memory';\ntry { db = String($('Normalize Input').first().json.list_all_db || 'memory'); } catch (e) {}\nreturn [{json:{action:'memory.list_all', db: db, risk:'P0', status:'Succeeded', count: items.length, items: items}}];"
+        }
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ $json }}",
+          "options": {}
+        },
+        "id": "16fbaa6d-89cd-4f77-933a-ff899dc13b84",
+        "name": "Respond Memory List All",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.4,
+        "position": [
+          1940,
+          3240
+        ],
+        "onError": "continueRegularOutput"
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "Normalize Input",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Normalize Input": {
+        "main": [
+          [
+            {
+              "node": "Route Action",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Route Action": {
+        "main": [
+          [
+            {
+              "node": "Respond Dry Run",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Context Query",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Context Query Plan",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Context Query Dec",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "History Query",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Memory Query",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Memory Query",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Plan Query",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Execution Query",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Task Status Patch",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Memory List Query",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Memory Forget Patch",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Review Plan Query",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Task Update Patch",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Replace Write",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Batch Prepare",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Restrict Archive",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Decision Write",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Profile Query",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Counter Query",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Inference Resolve Query",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Memory List All Query",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Respond Error",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Context Query": {
+        "main": [
+          [
+            {
+              "node": "Context Merge",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Context Format": {
+        "main": [
+          [
+            {
+              "node": "Respond Context",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Memory Query": {
+        "main": [
+          [
+            {
+              "node": "Memory Build Writes",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Memory Build Writes": {
+        "main": [
+          [
+            {
+              "node": "Memory Write",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Memory Write": {
+        "main": [
+          [
+            {
+              "node": "Memory Result",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Memory Result": {
+        "main": [
+          [
+            {
+              "node": "Respond Memory",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Plan Query": {
+        "main": [
+          [
+            {
+              "node": "Plan Ensure Plan",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Plan Ensure Plan": {
+        "main": [
+          [
+            {
+              "node": "Plan Write Plan",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Plan Write Plan": {
+        "main": [
+          [
+            {
+              "node": "Plan Build Tasks",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Plan Build Tasks": {
+        "main": [
+          [
+            {
+              "node": "Plan Write Tasks",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Plan Write Tasks": {
+        "main": [
+          [
+            {
+              "node": "Plan Build Execution",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Plan Build Execution": {
+        "main": [
+          [
+            {
+              "node": "Plan Write Execution",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Plan Write Execution": {
+        "main": [
+          [
+            {
+              "node": "Plan Result",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Plan Result": {
+        "main": [
+          [
+            {
+              "node": "Respond Plan",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Execution Query": {
+        "main": [
+          [
+            {
+              "node": "Execution Format",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Execution Format": {
+        "main": [
+          [
+            {
+              "node": "Respond Execution",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Task Status Patch": {
+        "main": [
+          [
+            {
+              "node": "Task Status Result",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Task Status Result": {
+        "main": [
+          [
+            {
+              "node": "Respond Task Status",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Memory List Query": {
+        "main": [
+          [
+            {
+              "node": "Memory List Format",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Memory List Format": {
+        "main": [
+          [
+            {
+              "node": "Respond Memory List",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Memory Forget Patch": {
+        "main": [
+          [
+            {
+              "node": "Memory Forget Result",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Memory Forget Result": {
+        "main": [
+          [
+            {
+              "node": "Respond Memory Forget",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Review Plan Query": {
+        "main": [
+          [
+            {
+              "node": "Review Build Tasks",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Review Build Tasks": {
+        "main": [
+          [
+            {
+              "node": "Review Task Query",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Review Task Query": {
+        "main": [
+          [
+            {
+              "node": "Review Build Exec",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Review Build Exec": {
+        "main": [
+          [
+            {
+              "node": "Review Exec Query",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Review Exec Query": {
+        "main": [
+          [
+            {
+              "node": "Review Format",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Review Format": {
+        "main": [
+          [
+            {
+              "node": "Respond Review",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Task Update Patch": {
+        "main": [
+          [
+            {
+              "node": "Task Update Result",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Task Update Result": {
+        "main": [
+          [
+            {
+              "node": "Respond Task Update",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Replace Write": {
+        "main": [
+          [
+            {
+              "node": "Replace Archive",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Replace Archive": {
+        "main": [
+          [
+            {
+              "node": "Replace Result",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Replace Result": {
+        "main": [
+          [
+            {
+              "node": "Respond Replace",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Batch Prepare": {
+        "main": [
+          [
+            {
+              "node": "Batch HTTP",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Batch HTTP": {
+        "main": [
+          [
+            {
+              "node": "Batch Result",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Batch Result": {
+        "main": [
+          [
+            {
+              "node": "Respond Batch",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Restrict Archive": {
+        "main": [
+          [
+            {
+              "node": "Restrict Boundary",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Restrict Boundary": {
+        "main": [
+          [
+            {
+              "node": "Restrict Result",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Restrict Result": {
+        "main": [
+          [
+            {
+              "node": "Respond Memory Forget",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Decision Write": {
+        "main": [
+          [
+            {
+              "node": "Decision Result",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Decision Result": {
+        "main": [
+          [
+            {
+              "node": "Respond Memory Forget",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Context Query Plan": {
+        "main": [
+          [
+            {
+              "node": "Context Merge",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Context Query Dec": {
+        "main": [
+          [
+            {
+              "node": "Context Merge",
+              "type": "main",
+              "index": 2
+            }
+          ]
+        ]
+      },
+      "Context Merge": {
+        "main": [
+          [
+            {
+              "node": "Memory Vector",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "History Query": {
+        "main": [
+          [
+            {
+              "node": "Context Merge",
+              "type": "main",
+              "index": 3
+            }
+          ]
+        ]
+      },
+      "Memory Vector": {
+        "main": [
+          [
+            {
+              "node": "Context Format",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Profile Query": {
+        "main": [
+          [
+            {
+              "node": "Profile Build Writes",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Profile Build Writes": {
+        "main": [
+          [
+            {
+              "node": "Profile Write",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Profile Write": {
+        "main": [
+          [
+            {
+              "node": "Profile Result",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Profile Result": {
+        "main": [
+          [
+            {
+              "node": "Respond Profile",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Counter Query": {
+        "main": [
+          [
+            {
+              "node": "Counter Build",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Counter Build": {
+        "main": [
+          [
+            {
+              "node": "Counter Write",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Counter Write": {
+        "main": [
+          [
+            {
+              "node": "Counter Result",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Counter Result": {
+        "main": [
+          [
+            {
+              "node": "Respond Counter",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Inference Resolve Query": {
+        "main": [
+          [
+            {
+              "node": "Inference Resolve Build",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Inference Resolve Build": {
+        "main": [
+          [
+            {
+              "node": "Inference Resolve Write",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Inference Resolve Write": {
+        "main": [
+          [
+            {
+              "node": "Inference Resolve Result",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Inference Resolve Result": {
+        "main": [
+          [
+            {
+              "node": "Respond Inference Resolve",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Memory List All Query": {
+        "main": [
+          [
+            {
+              "node": "Memory List All Format",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Memory List All Format": {
+        "main": [
+          [
+            {
+              "node": "Respond Memory List All",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Respond Memory List All": {
+        "main": []
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": null,
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "c00024d2-0e4f-4eb3-9c35-025c6592453b",
+    "activeVersionId": "c00024d2-0e4f-4eb3-9c35-025c6592453b",
+    "versionCounter": 28,
+    "triggerCount": 1,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-12-08T09:48:55.813Z",
+        "createdAt": "2026-12-08T09:48:55.813Z",
+        "role": "workflow:owner",
+        "workflowId": "6WTYhOJTVQeWip1A",
+        "projectId": "AytaqrRRbKoA49E3",
+        "project": {
+          "updatedAt": "2026-12-08T09:48:47.381Z",
+          "createdAt": "2026-12-08T09:48:03.243Z",
+          "id": "AytaqrRRbKoA49E3",
+          "name": "Admin Agent <admin@agent.local>",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "customTelemetryTags": [],
+          "creatorId": "c9d4d8d6-242d-4722-8f54-f9be26da8634"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": null,
+      "description": null
+    }
+  }
+]

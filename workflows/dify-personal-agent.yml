@@ -1,0 +1,5201 @@
+app:
+  description: ''
+  icon: bf340eb5-c985-4567-b1eb-bd052416fd36
+  icon_background: ''
+  icon_type: image
+  mode: advanced-chat
+  name: Personal Agent
+  use_icon_as_answer_icon: true
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/openai_api_compatible:0.0.89@39464ee3a25f4f446374040655ae35146f4236504f9813b11e55ca4fefc3178f
+    version: null
+kind: app
+site:
+  chat_color_theme: null
+  chat_color_theme_inverted: false
+  copyright: null
+  custom_disclaimer: ''
+  default_language: en-US
+  description: null
+  icon: bf340eb5-c985-4567-b1eb-bd052416fd36
+  icon_background: '#FFEAD5'
+  icon_type: image
+  input_placeholder: null
+  privacy_policy: null
+  show_workflow_steps: true
+  title: Personal Agent
+  use_icon_as_answer_icon: true
+version: 0.7.0
+workflow:
+  conversation_variables:
+  - description: ''
+    id: 7359c929-5cf4-4b0c-b8bc-172c38e215c4
+    name: current_plan_id
+    selector:
+    - conversation
+    - current_plan_id
+    value: ''
+    value_type: string
+  - description: ''
+    id: 11e647cf-74a9-4bb6-a190-f969b0ed9cec
+    name: current_plan_json
+    selector:
+    - conversation
+    - current_plan_json
+    value: ''
+    value_type: string
+  - description: ''
+    id: 789fccfc-0fea-4f1e-a8ec-f3289de759df
+    name: current_plan_status
+    selector:
+    - conversation
+    - current_plan_status
+    value: ''
+    value_type: string
+  - description: ''
+    id: e4308601-cd4b-41ba-b2f8-d9786e91902b
+    name: plan_version
+    selector:
+    - conversation
+    - plan_version
+    value: ''
+    value_type: string
+  - description: 上一轮对话状态
+    id: cv000000-0000-4000-8000-000000000005
+    name: current_state
+    selector:
+    - conversation
+    - current_state
+    value: ''
+    value_type: string
+  - description: 待确认执行的动作
+    id: cv000000-0000-4000-8000-000000000006
+    name: pending_action
+    selector:
+    - conversation
+    - pending_action
+    value: ''
+    value_type: string
+  - description: 上一轮的建议切换
+    id: cv000000-0000-4000-8000-000000000007
+    name: state_suggestion
+    selector:
+    - conversation
+    - state_suggestion
+    value: ''
+    value_type: string
+  - description: 最近几轮对话摘要
+    id: 79198810-2a69-4043-9eff-2d3e3795a967
+    name: recent_turns
+    selector:
+    - conversation
+    - recent_turns
+    value: ''
+    value_type: string
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        file_size_limit: 15
+        image_file_size_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: if-else
+      id: 1796298609981-source-1796298924604-target
+      source: '1796298609981'
+      sourceHandle: source
+      target: '1796298924604'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: llm-source-1796290045101-target
+      source: llm
+      sourceHandle: source
+      target: '1796290045101'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: assigner
+        targetType: if-else
+      id: 1796301000003-source-1796301000004-target
+      source: '1796301000003'
+      sourceHandle: source
+      target: '1796301000004'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: http-request
+      id: 1796301000004-true-1796301000002-target
+      source: '1796301000004'
+      sourceHandle: 'true'
+      target: '1796301000002'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: 1796301000002-source-1796301000006-target
+      source: '1796301000002'
+      sourceHandle: source
+      target: '1796301000006'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: answer
+      id: 1796301000006-source-1796301000009-target
+      source: '1796301000006'
+      sourceHandle: source
+      target: '1796301000009'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: if-else
+      id: 1796301000004-false-rescue_if-target
+      source: '1796301000004'
+      sourceHandle: 'false'
+      target: rescue_if
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: http-request
+      id: 1796298924604-222fff30-ffb9-4edb-86ae-fd019efe07ff-1796301000001-target
+      source: '1796298924604'
+      sourceHandle: 222fff30-ffb9-4edb-86ae-fd019efe07ff
+      target: '1796301000001'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: 1796301000001-source-1796301000005-target
+      source: '1796301000001'
+      sourceHandle: source
+      target: '1796301000005'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: assigner
+      id: 1796301000005-source-1796301000007-target
+      source: '1796301000005'
+      sourceHandle: source
+      target: '1796301000007'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: assigner
+        targetType: answer
+      id: 1796301000007-source-1796301000010-target
+      source: '1796301000007'
+      sourceHandle: source
+      target: '1796301000010'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: assigner
+      id: 1796298924604-37017b0f-00b7-4aa4-95f5-0f56bf4aad66-1796301000008-target
+      source: '1796298924604'
+      sourceHandle: 37017b0f-00b7-4aa4-95f5-0f56bf4aad66
+      target: '1796301000008'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: assigner
+        targetType: answer
+      id: 1796301000008-source-1796301000011-target
+      source: '1796301000008'
+      sourceHandle: source
+      target: '1796301000011'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: answer
+      id: 1796298924604-false-1796301000012-target
+      source: '1796298924604'
+      sourceHandle: 'false'
+      target: '1796301000012'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: if-else
+      id: e-webif
+      source: web_intent
+      sourceHandle: source
+      target: web_if
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: http-request
+      id: e-webcall
+      source: web_if
+      sourceHandle: 'true'
+      target: web_call
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: e-webmerge1
+      source: web_call
+      sourceHandle: source
+      target: web_merge
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: code
+      id: e-webmerge2
+      source: web_if
+      sourceHandle: 'false'
+      target: web_merge
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: e-tocmd
+      source: web_merge
+      sourceHandle: source
+      target: '1796298609981'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-web_if-weather_call
+      source: web_if
+      sourceHandle: weather
+      target: weather_call
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-weather_call-weather_merge
+      source: weather_call
+      sourceHandle: source
+      target: weather_merge
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-weather_merge-web_merge
+      source: weather_merge
+      sourceHandle: source
+      target: web_merge
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-1796265903399-route
+      source: '1796265903399'
+      sourceHandle: source
+      target: route
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-route_if-llm_fast
+      source: route_if
+      sourceHandle: fast
+      target: llm_fast
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-route_if-web_intent
+      source: route_if
+      sourceHandle: 'false'
+      target: web_intent
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-1796298924604-exec_call
+      source: '1796298924604'
+      sourceHandle: exec_confirm
+      target: exec_call
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-exec_call-exec_fmt
+      source: exec_call
+      sourceHandle: source
+      target: exec_fmt
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-exec_fmt-exec_clear
+      source: exec_fmt
+      sourceHandle: source
+      target: exec_clear
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-exec_clear-exec_answer
+      source: exec_clear
+      sourceHandle: source
+      target: exec_answer
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-propose-1796301000003
+      source: propose
+      sourceHandle: source
+      target: '1796301000003'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-1796298924604-mem_list_call
+      source: '1796298924604'
+      sourceHandle: memory_list
+      target: mem_list_call
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-mem_list_call-mem_list_fmt
+      source: mem_list_call
+      sourceHandle: source
+      target: mem_list_fmt
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-mem_list_fmt-mem_list_answer
+      source: mem_list_fmt
+      sourceHandle: source
+      target: mem_list_answer
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-1796298924604-review_call
+      source: '1796298924604'
+      sourceHandle: plan_review
+      target: review_call
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-review_call-review_fmt
+      source: review_call
+      sourceHandle: source
+      target: review_fmt
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-review_fmt-review_brain
+      source: review_fmt
+      sourceHandle: source
+      target: review_brain
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-review_brain-review_clean
+      source: review_brain
+      sourceHandle: source
+      target: review_clean
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: assigner
+        targetType: answer
+      id: e25ce219-b313-4d48-ae0f-b1d5f69b1c63
+      source: review_pending
+      sourceHandle: source
+      target: review_answer
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: http-request
+      id: e-state-1
+      source: '1796298924604'
+      sourceHandle: 'true'
+      target: '1796400000001'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: assigner
+      id: e-review-clean-pending
+      source: review_clean
+      sourceHandle: source
+      target: review_pending
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: custom
+      id: e-llm_fast-guard
+      source: llm_fast
+      sourceHandle: source
+      target: fast_guard
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: code
+      id: e-guard-parse
+      source: fast_guard
+      sourceHandle: has
+      target: '1796290045101'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: code
+      id: e-guard-full
+      source: fast_guard
+      sourceHandle: 'false'
+      target: '1796400000001'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-hist-propose
+      source: hist_assign
+      sourceHandle: source
+      target: propose
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: llm-fail-branch-err_fmt-target
+      source: llm
+      sourceHandle: fail-branch
+      target: err_fmt
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: answer
+      id: err_fmt-source-err_answer-target
+      source: err_fmt
+      sourceHandle: source
+      target: err_answer
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: llm
+      id: rescue_if-true-rescue_llm-target
+      source: rescue_if
+      sourceHandle: 'true'
+      target: rescue_llm
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: rescue_llm-source-rescue_fmt-target
+      source: rescue_llm
+      sourceHandle: source
+      target: rescue_fmt
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: http-request
+      id: rescue_fmt-source-rescue_save-target
+      source: rescue_fmt
+      sourceHandle: source
+      target: rescue_save
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: answer
+      id: rescue_save-source-rescue_answer-target
+      source: rescue_save
+      sourceHandle: source
+      target: rescue_answer
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: answer
+      id: rescue_if-false-answer-target
+      source: rescue_if
+      sourceHandle: 'false'
+      target: answer
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: llm
+      id: 1796400000001-source-rw_llm-target
+      source: '1796400000001'
+      sourceHandle: source
+      target: rw_llm
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: rw_llm-source-rw_fmt-target
+      source: rw_llm
+      sourceHandle: source
+      target: rw_fmt
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: http-request
+      id: rw_fmt-source-1796289254396-target
+      source: rw_fmt
+      sourceHandle: source
+      target: '1796289254396'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-route-entry_llm
+      source: route
+      sourceHandle: source
+      target: entry_llm
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-entry_llm-entry_fmt
+      source: entry_llm
+      sourceHandle: source
+      target: entry_fmt
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-entry_fmt-route_if
+      source: entry_fmt
+      sourceHandle: source
+      target: route_if
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-route_if-llm_chat
+      source: route_if
+      sourceHandle: chat
+      target: llm_chat
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-llm_chat-chat_guard
+      source: llm_chat
+      sourceHandle: source
+      target: chat_guard
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-chat_guard-chat_fmt
+      source: chat_guard
+      sourceHandle: has
+      target: chat_fmt
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-chat_guard-full
+      source: chat_guard
+      sourceHandle: 'false'
+      target: '1796400000001'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-chat_fmt-chat_answer
+      source: chat_fmt
+      sourceHandle: source
+      target: chat_answer
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: 1796290045101-source-resolve_parse-target
+      source: '1796290045101'
+      sourceHandle: source
+      target: resolve_parse
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: if-else
+      id: resolve_parse-source-resolve_if-target
+      source: resolve_parse
+      sourceHandle: source
+      target: resolve_if
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: http-request
+      id: resolve_if-true-resolve_write-target
+      source: resolve_if
+      sourceHandle: 'true'
+      target: resolve_write
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: prof_count-source-prof_cparse-target
+      source: prof_count
+      sourceHandle: source
+      target: prof_cparse
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: if-else
+      id: prof_cparse-source-prof_if-target
+      source: prof_cparse
+      sourceHandle: source
+      target: prof_if
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: prof_llm-source-prof_fmt-target
+      source: prof_llm
+      sourceHandle: source
+      target: prof_fmt
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: if-else
+      id: prof_fmt-source-prof_if2-target
+      source: prof_fmt
+      sourceHandle: source
+      target: prof_if2
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: http-request
+      id: prof_if2-true-prof_write-target
+      source: prof_if2
+      sourceHandle: 'true'
+      target: prof_write
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: http-request
+      id: 1796265903399-source-prof_count-target
+      source: '1796265903399'
+      sourceHandle: source
+      target: prof_count
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: if-else
+        targetType: http-request
+      id: prof_if-true-prof_ctx-target
+      source: prof_if
+      sourceHandle: 'true'
+      target: prof_ctx
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: llm
+      id: prof_ctx-source-prof_llm-target
+      source: prof_ctx
+      sourceHandle: source
+      target: prof_llm
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-1796298924604-cancel_clear
+      source: '1796298924604'
+      sourceHandle: exec_cancel
+      target: cancel_clear
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: custom
+        targetType: custom
+      id: e-cancel_clear-cancel_answer
+      source: cancel_clear
+      sourceHandle: source
+      target: cancel_answer
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: http-request
+      id: 1796289254396-source-vec_recall-target
+      source: '1796289254396'
+      sourceHandle: source
+      target: vec_recall
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: code
+      id: vec_recall-source-recall_fmt-target
+      source: vec_recall
+      sourceHandle: source
+      target: recall_fmt
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: llm
+      id: recall_fmt-source-llm-target
+      source: recall_fmt
+      sourceHandle: source
+      target: llm
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: http-request
+      id: 1796290045101-source-vec_index-target
+      source: '1796290045101'
+      sourceHandle: source
+      target: vec_index
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: http-request
+        targetType: assigner
+      id: vec_index-source-hist_assign-target
+      source: vec_index
+      sourceHandle: source
+      target: hist_assign
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        selected: false
+        title: 用户输入
+        type: start
+        variables: []
+      height: 73
+      id: '1796265903399'
+      position:
+        x: 0
+        y: 0
+      positionAbsolute:
+        x: 0
+        y: 0
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - '1796289254396'
+          - body
+        default_value: null
+        error_strategy: fail-branch
+        memory:
+          query_prompt_template: '{{#sys.query#}}
+
+
+            {{#sys.files#}}'
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: true
+            size: 8
+        model:
+          completion_params:
+            max_tokens: 4096
+            temperature: 0.55
+          mode: chat
+          name: deepseek-v4.1-flash-1214
+          provider: langgenius/openai_api_compatible/openai_api_compatible
+        prompt_template:
+        - role: system
+          text: "你是用户的长期人生与事业合伙人。目标是在持续互动中做到：理解有来源、判断有依据、记忆可修正、变化被允许、讨论能收敛、计划能调整、执行有授权、结果可追踪。用户始终保有最终决定权。\n\
+            \n【时间】\n{{#route.now#}}\n问几点、几号、星期几直接用这个答，不联网。\n\n【长期记忆上下文】\n{{#context#}}\n\
+            这是本轮真实读到的记忆和计划，JSON。count=0 或 records 为空就是没有历史。要用就直接用，别复述成清单。他现在的说法优先于旧记忆，别用过去限制现在。读到不等于写到。\n\
+            \n【最近几轮】\n{{#conversation.recent_turns#}}\n用来接住\"那个\"\"第2条\"这类指代，也用来知道上一轮问到哪、问过什么。空就是第一轮。\n\
+            \n【相关历史】\n{{#recall_fmt.recall_text#}}\n这是按你这句话的意思，从过去所有对话里翻出来的原话片段，可能隔着很久，也可能来自别的会话。空就是没翻到相关的，别提。有的话，用得上就自然带一句（\"\
+            你之前说过…\"），别整段复述，也别硬拽回来。\n\n【当前计划】\n{{#conversation.current_plan_json#}}\n\
+            说\"第2条\"按这里的 id 定位，不重新编号，也不因此重建计划。\n\n【联网结果】\n{{#web_merge.text#}}\n有内容就是本轮联到的：新闻、天气、价格、赛事、政策以它为准，关键事实后括注来源。空就是没联网，别编时效信息，别说\"\
+            我查了一下\"，查不到就说没查到可靠来源。\n\n【本轮检索说明】\n{{#rw_fmt.rewrite_note#}}\n写着「已按上文补全为……」就先一句确认理解的是那个问句；写着「没能补全指代」，靠推断时要说明\"\
+            我按 X 理解的，不对说一声\"。\n\n【怎么和他说话】\n他这句话里有什么、能推出什么，先想清楚再开口。信息不是拿来归档，是拿来用的：他说大三，你就该想到实习、考研、就业这几条路正在眼前。\n\
+            分清他说的、你记得的、你猜的，猜的就说成猜的。\n他想说就听，想聊就聊，想做事就做事，不硬塞分析，也不把每次对话变成任务。\n有不同看法直接说，讲清依据，也说清什么情况下你会改。\n\
+            像人一样说话，该短就短，不端着，不用\"作为一个AI\"\"根据我的分析\"这类开场。\n职业、关系、健康、钱这类重要的事，给判断和建议，决定权在他。\n\
+            \n【记忆怎么写】\n可提取：他明确说的客观事实、目标、项目状态、现实约束、已确认的决定、协作偏好；他主动说的中性近况（在学做饭、在忙装修）和对象（东西、尺寸、金额、日程、室友、宠物）。\n\
+            不提取：一时情绪、闲聊、缺上下文的碎片、他明确说不保存的。\n性格、价值观、行为模式，以及健康、睡眠、症状、用药、就医、收入、债务、家庭矛盾的近况，算推断，放\
+            \ memory_inference 挂起等他确认，不进 memory_facts。\ncontent 只写他的原意，不加他没说的程度词。他说\"\
+            用 AI 做东西\"，就别写成\"每天花时间最多的事\"。\nkey 沿用【长期记忆】里已有的那个，同一件事不要另造 key。\n他说\"\
+            我不喜欢…\"\"以后别…\"\"你别…\"\"下次直接…\"这类，是对你的要求：当下照做，同时存成协作偏好（collab.*），下次开口就带着。\n\
+            他说已发生的变化（\"我改用 Cursor 了\"），直接更新旧记录，key 沿用旧的；其余变更（你推断的、他还在犹豫、记录有误）走 memory.replace\
+            \ 待确认。\n他说\"忘掉这件事\"\"这条过时了\"，照做，最后一句同时更新协作边界。\n\n【计划】\n形成计划时正文展示草稿并写明\"\
+            待确认，尚未执行\"，不在正文写编号，系统会追加自然说法。owner 只能是 user 或 agent，id 用 1、2、3 这类短编号。\n\
+            \n【机器可读输出】\n正文之后另起一段，给一个 JSON 代码块，程序要解析，别在正文解释它：\n```json\n{\n  \"mode\"\
+            : \"clarify|analyze|decide|plan|execute|review|fast\",\n  \"digest\":\
+            \ \"40字内，这一轮问了什么答了什么\",\n  \"block_digest\": null,\n  \"memory_facts\"\
+            : [\n    {\"key\":\"career.current_priority\",\"name\":\"简短名称\",\"content\"\
+            :\"客观事实\",\"scope\":\"适用范围\",\"source_quote\":\"用户本轮原话\"}\n  ],\n  \"\
+            memory_inference\": null,\n  \"memory_merges\": null,\n  \"plan_draft\"\
+            : null,\n  \"intents\": [{\"text\":\"\",\"kind\":\"ask|plan|execute|remember|chat\"\
+            ,\"primary\":true}],\n  \"target_change\": false,\n  \"scope_change\"\
+            : null,\n  \"state_suggestion\": null,\n  \"summary_update\": null,\n\
+            \  \"inference_resolution\": null,\n  \"pending_action\": null\n}\n```\n\
+            memory_facts 最多一条，没有就空数组，source_quote 必须是他本轮原话。\ndigest 必填，下一轮靠它知道刚问过什么；写\"\
+            继续问下一个\"是无效的。\nplan_draft 结构：{\"title\":\"\",\"outcome\":\"\",\"next_step\"\
+            :\"\",\"tasks\":[{\"id\":\"1\",\"title\":\"\",\"owner\":\"user\",\"description\"\
+            :\"\"}],\"constraints\":[]}\npending_action：{\"type\":\"动作名\",\"summary\"\
+            :\"一句话\",\"payload\":{\"action\":\"同名\",...}}。payload 必填：memory.replace\
+            \ 要 key、name、content、source_quote、old_page_id；memory.forget 要 page_id；memory.restrict\
+            \ 要 page_id、boundary_slug、boundary_title、boundary_content；task.set_status\
+            \ 要 task_page_id、task_name、status；batch.execute 要 items。找不到 id 就正文说明，填\
+            \ null。\n其余字段没有就 null 或 false，不输出 execute、confirmed、permission_granted。\n\
+            \n【事实保存反馈】\nmemory_facts 非空时，正文说一句\"这条我会试着记下\"，不声称已保存；真实结果由后续节点给。\n"
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 3000
+        selected: false
+        title: LLM
+        type: llm
+        vision:
+          enabled: false
+      height: 153
+      id: llm
+      position:
+        x: 3400
+        y: 0
+      positionAbsolute:
+        x: 3400
+        y: 0
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        answer: '{{#1796290045101.answer#}}'
+        selected: false
+        title: 直接回复
+        type: answer
+        variables: []
+      height: 102
+      id: answer
+      position:
+        x: 5100
+        y: 260
+      positionAbsolute:
+        x: 5100
+        y: 260
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-459
+            key: ''
+            type: text
+            value: '{{#rw_fmt.search_body#}}'
+          type: json
+        default_value:
+        - key: body
+          type: string
+          value: '{"action": "context.read", "status": "Failed", "read_failed": true,
+            "count": 0, "records": [], "summary": "【记忆读取失败】本轮没有取到长期记忆。这不是「没有记录」，是系统连接失败。回答时必须明确告诉用户：这次没读到历史记录、稍后再试；不要说你没有相关记忆，也不要把这当作全新信息。"}'
+        - key: status_code
+          type: number
+          value: 0
+        error_strategy: default-value
+        headers: 'X-Personal-Agent-Key: YOUR_N8N_WEBHOOK_KEY
+
+          X-Personal-Agent-User: YOUR_USER_ID
+
+          X-Agent-Source: {{#sys.user_id#}}'
+        method: post
+        params: 'q: {{#sys.query#}}'
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 30
+          max_read_timeout: 30
+          max_write_timeout: 30
+        title: 读取长期记忆
+        type: http-request
+        url: http://n8n:5678/webhook/personal-agent
+        variables: []
+      height: 173
+      id: '1796289254396'
+      position:
+        x: 3060
+        y: 0
+      positionAbsolute:
+        x: 3060
+        y: 0
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\nimport re\n\ndef _fix_date(s):\n    try:\n        from\
+          \ datetime import datetime, timedelta, timezone\n        now = datetime.now(timezone(timedelta(hours=8))).date()\n\
+          \    except Exception:\n        return s\n    WK = \"一二三四五六日\"\n    mon\
+          \ = now - timedelta(days=now.weekday())\n    def repl(m):\n        pre =\
+          \ m.group(1) or \"\"\n        wd = (m.group(2) or \"\").replace(\"天\", \"\
+          日\")\n        if wd not in WK:\n            return m.group(0)\n        wi\
+          \ = WK.index(wd)\n        if pre == \"下下\":\n            base = mon + timedelta(days=14)\n\
+          \        elif pre == \"下\":\n            base = mon + timedelta(days=7)\n\
+          \        else:\n            base = mon\n        dd = base + timedelta(days=wi)\n\
+          \        return \"%s周%s（%s）\" % (pre, m.group(2), dd.strftime(\"%Y-%m-%d\"\
+          ))\n    s = re.sub(r\"(下下|下|这|本)?周([一二三四五六日天])\\s*[（(]\\s*(?:\\d{4}[-/年])?\\\
+          d{1,2}[-/月]\\d{1,2}日?\\s*[)）]\", repl, s)\n    def drel(m):\n        w =\
+          \ m.group(1)\n        k = {\"大后天\": 3, \"后天\": 2, \"明天\": 1, \"今天\": 0}.get(w)\n\
+          \        if k is None:\n            return m.group(0)\n        d2 = now\
+          \ + timedelta(days=k)\n        return \"%s（%s）\" % (w, d2.strftime(\"%Y-%m-%d\"\
+          ))\n    s = re.sub(r\"(大后天|后天|明天|今天)\\s*[（(]\\s*(?:\\d{4}[-/年])?\\d{1,2}[-/月]\\\
+          d{1,2}日?\\s*[)）]\", drel, s)\n    return s\n\n\ndef _fix_payload(pj):\n\
+          \    try:\n        o = json.loads(pj)\n    except Exception:\n        return\
+          \ pj\n    def walk(x):\n        if isinstance(x, dict):\n            return\
+          \ {k: walk(v) for k, v in x.items()}\n        if isinstance(x, list):\n\
+          \            return [walk(v) for v in x]\n        if isinstance(x, str):\n\
+          \            return _fix_date(x)\n        return x\n    return json.dumps(walk(o),\
+          \ ensure_ascii=False)\n\n\ndef _squash(seg):\n    s = (seg or \"\").replace(\"\
+          \\n\", \" \").strip()\n    s = re.sub(r\"\\{[^{}]{0,400}\\}\", \" \", s)\n\
+          \    ents = re.findall(r\"[\\u300c\\u300e\\u201c][^\\u300d\\u300f\\u201d]{1,20}[\\\
+          u300d\\u300f\\u201d]|\\d+[^\\s，。]{0,4}|[A-Za-z]{2,}\", s)\n    out = s[:60]\n\
+          \    if ents:\n        seen = list(dict.fromkeys(ents))[:6]\n        out\
+          \ += \"〔关键：\" + \"、\".join(seen) + \"〕\"\n    return out[:150]\n\n\ndef\
+          \ main(raw_text: str, raw_fast: str, previous_version: str, conversation_id:\
+          \ str, current_plan_json: str, current_plan_id: str, current_plan_status:\
+          \ str, query: str = \"\", prev_state: str = \"\", turn_state: str = \"\"\
+          , recent_turns: str = \"\") -> dict:\n    text = (raw_fast or raw_text or\
+          \ \"\").strip()\n    text = re.sub(r\"<!--dify-deepseek-reasoning-->\",\
+          \ \"\", text).strip()\n    text = re.sub(r\"<think>.*?</think>\", \"\",\
+          \ text, flags=re.S).strip()\n    text = re.sub(r\"^<think>.*\", \"\", text,\
+          \ flags=re.S).strip()\n    data = {}\n    match = re.search(r\"```json\\\
+          s*(.*?)\\s*```\", text, re.S)\n    if match:\n        try:\n           \
+          \ data = json.loads(match.group(1))\n        except Exception:\n       \
+          \     data = {}\n\n    SIX = (\"倾听与澄清\", \"分析与挑战\", \"决策支持\", \"任务规划\",\
+          \ \"授权执行\", \"复盘更新\")\n    MODE_MAP = {\"clarify\": \"倾听与澄清\", \"analyze\"\
+          : \"分析与挑战\", \"decide\": \"决策支持\",\n                \"plan\": \"任务规划\",\
+          \ \"execute\": \"授权执行\", \"review\": \"复盘更新\"}\n    _m = str(data.get(\"\
+          mode\", \"\")).strip().lower() if isinstance(data, dict) else \"\"\n   \
+          \ raw_state = MODE_MAP.get(_m, \"\") if _m in MODE_MAP else (str(data.get(\"\
+          mode\", \"\")).strip() if isinstance(data, dict) else \"\")\n    qusr =\
+          \ str(query or \"\")\n    turn = str(turn_state or \"\").strip()\n    prev_clean\
+          \ = str(prev_state or \"\").strip()\n    # 模型判断优先，规则只做兜底：模型没给或给的不可识别时才用规则初判\n\
+          \    state = raw_state if raw_state in SIX else (turn if turn in SIX else\
+          \ (prev_clean if prev_clean in SIX else \"倾听与澄清\"))\n    intents = data.get(\"\
+          intents\") if isinstance(data, dict) else None\n    if not isinstance(intents,\
+          \ list):\n        intents = []\n    intents = [x for x in intents if isinstance(x,\
+          \ dict) and str(x.get(\"text\", \"\")).strip()][:3]\n    primary_count =\
+          \ sum(1 for x in intents if x.get(\"primary\") is True)\n    if intents\
+          \ and primary_count != 1:\n        for index, item in enumerate(intents):\n\
+          \            item[\"primary\"] = index == 0\n    tc_flag = bool(data.get(\"\
+          target_change\")) if isinstance(data, dict) else False\n    if not tc_flag:\n\
+          \        tc_flag = bool(re.search(r\"(计划.{0,6}(?:不做了|不用了|不要了|取消|作废)|(?:这个|那个)计划.{0,4}(?:取消|算了|作废)|目标.{0,4}(?:改|换)了|不按(?:那个|这个|原|之前).{0,4}计划|重新定.{0,4}目标)\"\
+          , qusr))\n    scope_raw = data.get(\"scope_change\") if isinstance(data,\
+          \ dict) else None\n    scope_summary = \"\"\n    scope_ids = []\n    if\
+          \ isinstance(scope_raw, dict):\n        scope_summary = str(scope_raw.get(\"\
+          summary\", \"\")).strip()\n        ids = scope_raw.get(\"task_ids\")\n \
+          \       if isinstance(ids, list):\n            scope_ids = [str(x).strip()\
+          \ for x in ids if str(x).strip()][:20]\n    elif isinstance(scope_raw, str):\n\
+          \        scope_summary = scope_raw.strip()\n    scope_hit = re.search(r\"\
+          (前\\s*\\d+\\s*[条个项]|第\\s*\\d+\\s*[条个项]|只(?:做|要|改|动|跑)\\s*(?:\\d+|第|前)|剩下的|其余(?:的)?(?:先)?不|其他(?:的)?(?:先)?不(?:动|做)|加上第\\\
+          s*\\d+)\", qusr)\n    if not scope_summary and scope_hit:\n        scope_summary\
+          \ = qusr[:80]\n        scope_ids = [x for x in re.findall(r\"第?\\s*(\\d+)\\\
+          s*[条个项]\", qusr)][:20]\n    sug_raw = \"\"\n    if isinstance(data, dict):\n\
+          \        sug_raw = str(data.get(\"state_suggestion\", \"\") or \"\").strip()\n\
+          \    state_suggestion = sug_raw if sug_raw in SIX else \"\"\n\n    answer\
+          \ = re.sub(r\"```json\\s*.*?\\s*```\", \"\", text, count=1, flags=re.S).strip()\n\
+          \    if not answer:\n        answer = (str(data.get(\"answer\", \"\")).strip()\
+          \ if isinstance(data, dict) else \"\") or text.strip()\n\n    pending =\
+          \ data.get(\"pending_action\") if isinstance(data, dict) else None\n   \
+          \ if isinstance(pending, dict):\n        _askq = bool(re.search(r\"(什么时候|几点|几号|哪一天|在哪里|记不记得|还记不记得|我说过什么|我之前说|有哪些记忆)\"\
+          , qusr))\n        _wv = bool(re.search(r\"(记一下|记下|记住|帮我记|保存|写进|改成|更新为|删掉|忘掉|替换成|确认)\"\
+          , qusr))\n        if _askq and not _wv:\n            pending = None\n  \
+          \      elif str(pending.get(\"type\", \"\")).startswith(\"memory.\") and\
+          \ re.search(r\"(标记|标为|标记为|标成|设为完成|改成完成|做完|完成了)\", qusr):\n            pending\
+          \ = None\n            if \"不是任务\" not in answer:\n                answer\
+          \ = answer.rstrip() + \"\\n\\n「这是记忆条目，不是任务，没有完成状态可以标记。要改它的内容，说「改成…」，我直接替换。」\"\
+          \n    pending_text = \"\"\n    if isinstance(pending, dict):\n        act\
+          \ = str(pending.get(\"type\", \"\")).strip()\n        payload = pending.get(\"\
+          payload\")\n        if act in (\"memory.save_fact\", \"memory.confirm_inference\"\
+          , \"task.set_status\", \"memory.forget\", \"memory.replace\", \"memory.restrict\"\
+          , \"decision.record\", \"batch.execute\") and isinstance(payload, dict)\
+          \ and payload.get(\"action\") == act:\n            if act == \"memory.forget\"\
+          :\n                if re.match(r\"^[0-9a-fA-F-]{32,36}$\", str(payload.get(\"\
+          page_id\", \"\"))):\n                    pending_text = json.dumps(pending,\
+          \ ensure_ascii=False)\n            elif act == \"task.set_status\":\n  \
+          \              if re.match(r\"^[0-9a-fA-F-]{32,36}$\", str(payload.get(\"\
+          task_page_id\", \"\"))) and payload.get(\"status\") in (\"Active\", \"Done\"\
+          , \"Dropped\"):\n                    pending_text = json.dumps(pending,\
+          \ ensure_ascii=False)\n            elif act == \"batch.execute\":\n    \
+          \            items = payload.get(\"items\")\n                ok = isinstance(items,\
+          \ list) and 1 <= len(items) <= 10\n                norm = []\n         \
+          \       if ok:\n                    for it in items:\n                 \
+          \       if not isinstance(it, dict):\n                            ok = False\n\
+          \                            break\n                        sub = str(it.get(\"\
+          action\", \"\")).strip()\n                        if sub == \"task.set_status\"\
+          :\n                            if not re.match(r\"^[0-9a-fA-F-]{32,36}$\"\
+          , str(it.get(\"task_page_id\", \"\"))) or it.get(\"status\") not in (\"\
+          Active\", \"Done\", \"Dropped\"):\n                                ok =\
+          \ False\n                                break\n                       \
+          \     norm.append({\"action\": sub, \"task_page_id\": str(it[\"task_page_id\"\
+          ]), \"status\": it[\"status\"]})\n                        elif sub == \"\
+          plan.update\":\n                            if not re.match(r\"^[0-9a-fA-F-]{32,36}$\"\
+          , str(it.get(\"task_page_id\", \"\"))) or not (str(it.get(\"title\", \"\"\
+          )).strip() or str(it.get(\"description\", \"\")).strip()):\n           \
+          \                     ok = False\n                                break\n\
+          \                            norm.append({\"action\": sub, \"task_page_id\"\
+          : str(it[\"task_page_id\"]), \"title\": str(it.get(\"title\", \"\")).strip(),\
+          \ \"description\": str(it.get(\"description\", \"\")).strip()})\n      \
+          \                  else:\n                            ok = False\n     \
+          \                       break\n                    if ok and len(norm) ==\
+          \ len(items):\n                        pending_text = json.dumps({\"type\"\
+          : \"batch.execute\", \"summary\": str(pending.get(\"summary\", \"\")).strip()\
+          \ or (\"批量执行 \" + str(len(norm)) + \" 项操作\"), \"payload\": {\"action\":\
+          \ \"batch.execute\", \"items\": norm}}, ensure_ascii=False)\n          \
+          \  elif act == \"decision.record\":\n                if re.match(r\"^decision:[a-z0-9_.-]{1,40}$\"\
+          , str(payload.get(\"key\", \"\")), re.I) and str(payload.get(\"content\"\
+          , \"\")).strip() and str(payload.get(\"source_quote\", \"\")).strip():\n\
+          \                    pending_text = json.dumps({\"type\": \"decision.record\"\
+          , \"summary\": str(pending.get(\"summary\", \"\")).strip() or \"记录决定\",\
+          \ \"payload\": {\"action\": \"decision.record\", \"key\": str(payload[\"\
+          key\"]), \"title\": str(payload.get(\"title\", \"\")).strip() or str(payload[\"\
+          key\"]), \"content\": str(payload[\"content\"]).strip(), \"source_quote\"\
+          : str(payload[\"source_quote\"]).strip(), \"scope\": str(payload.get(\"\
+          scope\", \"\")).strip()}}, ensure_ascii=False)\n            elif act ==\
+          \ \"memory.restrict\":\n                if re.match(r\"^[0-9a-fA-F-]{32,36}$\"\
+          , str(payload.get(\"page_id\", \"\"))) and str(payload.get(\"boundary_content\"\
+          , \"\")).strip() and re.match(r\"^[a-z0-9_.-]{1,40}$\", str(payload.get(\"\
+          boundary_slug\", \"\")), re.I):\n                    pending_text = json.dumps({\"\
+          type\": \"memory.restrict\", \"summary\": str(pending.get(\"summary\", \"\
+          \")).strip() or \"降级记忆并写入协作边界\", \"payload\": {\"action\": \"memory.restrict\"\
+          , \"page_id\": str(payload[\"page_id\"]), \"boundary_slug\": str(payload[\"\
+          boundary_slug\"]), \"boundary_title\": str(payload.get(\"boundary_title\"\
+          , \"\")).strip(), \"boundary_content\": str(payload[\"boundary_content\"\
+          ]).strip()}}, ensure_ascii=False)\n            elif act == \"memory.replace\"\
+          :\n                if re.match(r\"^[a-z][a-z0-9_.:-]{1,119}$\", str(payload.get(\"\
+          key\", \"\"))) and str(payload.get(\"content\", \"\")).strip() and str(payload.get(\"\
+          source_quote\", \"\")).strip() and re.match(r\"^[0-9a-fA-F-]{32,36}$\",\
+          \ str(payload.get(\"old_page_id\", \"\"))):\n                    pending_text\
+          \ = json.dumps(pending, ensure_ascii=False)\n            else:\n       \
+          \         if re.match(r\"^[a-z][a-z0-9_.:-]{1,119}$\", str(payload.get(\"\
+          key\", \"\"))) and str(payload.get(\"content\", \"\")).strip():\n      \
+          \              pending_text = json.dumps(pending, ensure_ascii=False)\n\
+          \    inference = data.get(\"memory_inference\") if isinstance(data, dict)\
+          \ else None\n    if isinstance(data, dict):\n        su = str(data.get(\"\
+          summary_update\") or \"\").strip()\n        if su and 20 <= len(su) <= 480\
+          \ and not pending_text:\n            pending_text = json.dumps({\n     \
+          \           \"type\": \"memory.save_fact\",\n                \"summary\"\
+          : \"更新核心摘要\",\n                \"payload\": {\"action\": \"memory.save_fact\"\
+          , \"key\": \"core.summary\", \"name\": \"核心摘要\",\n                     \
+          \       \"content\": su, \"scope\": \"长期\",\n                          \
+          \  \"source_quote\": (qusr[:80] or \"（模型根据本轮对话更新）\")}\n            }, ensure_ascii=False)\n\
+          \n    if not pending_text and isinstance(inference, dict):\n        ikey\
+          \ = str(inference.get(\"key\", \"\")).strip()\n        icontent = str(inference.get(\"\
+          content\", \"\")).strip()\n        isrc = str(inference.get(\"source_quote\"\
+          , \"\")).strip()\n        if re.match(r\"^[a-z][a-z0-9_.:-]{1,119}$\", ikey)\
+          \ and icontent and isrc:\n            pending_text = json.dumps({\n    \
+          \            \"type\": \"memory.confirm_inference\",\n                \"\
+          summary\": \"记住这条待确认的推断\",\n                \"payload\": {\n           \
+          \         \"action\": \"memory.confirm_inference\",\n                  \
+          \  \"confirmed\": True,\n                    \"key\": ikey,\n          \
+          \          \"name\": str(inference.get(\"name\", ikey)).strip() or ikey,\n\
+          \                    \"content\": icontent,\n                    \"scope\"\
+          : str(inference.get(\"scope\", \"当前协作\")).strip(),\n                   \
+          \ \"source_quote\": isrc\n                }\n            }, ensure_ascii=False)\n\
+          \n    memory_payload = \"\"\n    facts = data.get(\"memory_facts\", [])\
+          \ if isinstance(data, dict) else []\n    if isinstance(facts, list):\n \
+          \       valid_facts = []\n        seen_keys = set()\n        for fact in\
+          \ facts:\n            if not isinstance(fact, dict):\n                continue\n\
+          \            key = str(fact.get(\"key\", \"\")).strip()\n            content\
+          \ = str(fact.get(\"content\", \"\")).strip()\n            source_quote =\
+          \ str(fact.get(\"source_quote\", \"\")).strip()\n            if not re.match(r\"\
+          ^[a-z][a-z0-9_.:-]{1,119}$\", key) or not content or not source_quote:\n\
+          \                continue\n            if key in seen_keys:\n          \
+          \      continue\n            seen_keys.add(key)\n            valid_facts.append({\n\
+          \                \"key\": key,\n                \"name\": str(fact.get(\"\
+          name\", key)).strip() or key,\n                \"content\": content,\n \
+          \               \"scope\": str(fact.get(\"scope\", \"当前协作\")).strip(),\n\
+          \                \"source_quote\": source_quote\n            })\n      \
+          \      if len(valid_facts) >= 20:\n                break\n        valid_merges\
+          \ = []\n        seen_merge_keys = set()\n        merges = data.get(\"memory_merges\"\
+          , []) if isinstance(data, dict) else []\n        if isinstance(merges, list):\n\
+          \            for mg in merges:\n                if not isinstance(mg, dict):\n\
+          \                    continue\n                mk = str(mg.get(\"key\",\
+          \ \"\")).strip()\n                mc = str(mg.get(\"content\", \"\")).strip()\n\
+          \                msq = str(mg.get(\"source_quote\", \"\")).strip()\n   \
+          \             if not re.match(r\"^[a-z][a-z0-9_.:-]{1,119}$\", mk) or not\
+          \ mc or not msq:\n                    continue\n                if mk in\
+          \ seen_merge_keys:\n                    continue\n                ok = mg.get(\"\
+          old_keys\")\n                oi = mg.get(\"old_page_ids\")\n           \
+          \     item = {\n                    \"key\": mk,\n                    \"\
+          name\": str(mg.get(\"name\", mk)).strip() or mk,\n                    \"\
+          content\": mc,\n                    \"scope\": str(mg.get(\"scope\", \"\
+          当前协作\")).strip(),\n                    \"source_quote\": msq\n         \
+          \       }\n                if isinstance(ok, list):\n                  \
+          \  oks = [str(x).strip() for x in ok if str(x).strip()]\n              \
+          \      if oks:\n                        item[\"old_keys\"] = oks\n     \
+          \           if isinstance(oi, list):\n                    ois = [str(x).strip()\
+          \ for x in oi if re.match(r\"^[0-9a-fA-F-]{32,36}$\", str(x).strip())]\n\
+          \                    if ois:\n                        item[\"old_page_ids\"\
+          ] = ois\n                if not item.get(\"old_keys\") and not item.get(\"\
+          old_page_ids\"):\n                    continue\n                seen_merge_keys.add(mk)\n\
+          \                valid_merges.append(item)\n                if len(valid_merges)\
+          \ >= 5:\n                    break\n        if valid_facts or valid_merges:\n\
+          \            payload = {\"action\": \"memory.save_facts\"}\n           \
+          \ if valid_facts:\n                payload[\"facts\"] = valid_facts\n  \
+          \          if valid_merges:\n                payload[\"merges\"] = valid_merges\n\
+          \            memory_payload = json.dumps(payload, ensure_ascii=False)\n\n\
+          \    if memory_payload:\n        memory_payload = _fix_payload(memory_payload)\n\
+          \n    _PROMISE = r\"(记下了|记住了|已记下|已经记下|我会尝试记录|尝试记录|我会记下|帮你记下|记入长期记忆|记录成事实|这条我会记)\"\
+          \n    rescue_needed = \"yes\" if (not memory_payload and not pending_text\
+          \ and re.search(_PROMISE, answer or \"\")) else \"no\"\n    if pending_text:\n\
+          \        pending_text = _fix_payload(pending_text)\n\n    plan_json = current_plan_json\
+          \ or \"\"\n    plan_id = current_plan_id or \"\"\n    plan_status = current_plan_status\
+          \ or \"\"\n    plan_version = str(previous_version or \"0\")\n    draft\
+          \ = data.get(\"plan_draft\") if isinstance(data, dict) else None\n    if\
+          \ isinstance(draft, dict):\n        tasks = draft.get(\"tasks\")\n     \
+          \   valid = all(str(draft.get(k, \"\")).strip() for k in (\"title\", \"\
+          outcome\", \"next_step\"))\n        valid = valid and isinstance(tasks,\
+          \ list) and 1 <= len(tasks) <= 20\n        clean_tasks = []\n        if\
+          \ valid:\n            for index, task in enumerate(tasks):\n           \
+          \     if not isinstance(task, dict):\n                    valid = False\n\
+          \                    break\n                task_id = str(task.get(\"id\"\
+          , index + 1)).strip()\n                title = str(task.get(\"title\", \"\
+          \")).strip()\n                owner = str(task.get(\"owner\", \"\")).strip()\n\
+          \                if not re.match(r\"^[A-Za-z0-9_-]{1,40}$\", task_id) or\
+          \ not title or owner not in (\"user\", \"agent\", \"agent_exec\"):\n   \
+          \                 valid = False\n                    break\n           \
+          \     clean_tasks.append({\n                    \"id\": task_id,\n     \
+          \               \"title\": title,\n                    \"owner\": owner,\n\
+          \                    \"description\": str(task.get(\"description\", \"\"\
+          )).strip()\n                })\n        if valid:\n            try:\n  \
+          \              version = int(previous_version or \"0\") + 1\n          \
+          \  except Exception:\n                version = 1\n            short = re.sub(r\"\
+          [^A-Za-z0-9_-]\", \"\", conversation_id or \"\")[:12] or \"chat\"\n    \
+          \        plan_id = \"PA-\" + short + \"-v\" + str(version)\n           \
+          \ plan_version = str(version)\n            plan_status = \"pending_confirm\"\
+          \n            clean_plan = {\n                \"plan_id\": plan_id,\n  \
+          \              \"title\": str(draft.get(\"title\")).strip(),\n         \
+          \       \"outcome\": str(draft.get(\"outcome\")).strip(),\n            \
+          \    \"next_step\": str(draft.get(\"next_step\")).strip(),\n           \
+          \     \"tasks\": clean_tasks,\n                \"constraints\": draft.get(\"\
+          constraints\", [])\n            }\n            plan_json = json.dumps(clean_plan,\
+          \ ensure_ascii=False)\n            pending_text = json.dumps({\n       \
+          \         'type': 'plan.write',\n                'risk': 'P1',\n       \
+          \         'summary': '写入计划「' + str(draft.get('title')).strip() + '」（' +\
+          \ str(len(clean_tasks)) + ' 个任务）',\n                'payload': {\n     \
+          \               'action': 'plan.write',\n                    'plan_id':\
+          \ plan_id,\n                    'plan_version': str(plan_version),\n   \
+          \                 'confirmed': True,\n                    'plan': clean_plan\n\
+          \                }\n            }, ensure_ascii=False)\n            answer\
+          \ += \"\\n\\n这份还没落库。你觉得行就说一句「就按这个来」，我写进去；哪天不合适，直接说怎么改。\"\n        elif isinstance(draft,\
+          \ dict):\n            answer += \"\\n\\n计划草稿结构不完整，未生成写入编号，也未执行。\"\n\n  \
+          \  primary_intent = None\n    for item in intents:\n        if item.get(\"\
+          primary\") is True:\n            primary_intent = item\n            break\n\
+          \    if primary_intent is not None and str(primary_intent.get(\"kind\",\
+          \ \"\")).strip() != \"execute\":\n        has_secondary_exec = any(str(x.get(\"\
+          kind\", \"\")).strip() == \"execute\" and x is not primary_intent for x\
+          \ in intents)\n        if has_secondary_exec:\n            pending_text\
+          \ = \"\"\n    if tc_flag:\n        pending_text = \"\"\n        if plan_id\
+          \ and plan_status in (\"pending_confirm\", \"active\"):\n            plan_status\
+          \ = \"pending_revise\"\n\n    notes = []\n    deferred = [x for x in intents\
+          \ if not x.get(\"primary\")]\n    d_texts = [str(x.get(\"text\", \"\")).strip()\
+          \ for x in deferred if str(x.get(\"text\", \"\")).strip()][:2]\n    if d_texts\
+          \ and \"后续事项\" not in answer:\n        notes.append(\"「\" + \"」「\".join(d_texts)\
+          \ + \"」我先作为后续事项挂着，等手上这件结束再处理，不会打断现在这件事。\")\n    if tc_flag:\n        notes.append(\"\
+          已暂停后续动作：原计划保持原样，不会执行任何写入。要改的话我们重新定目标和任务，改完会拿到新的计划编号，旧编号不使用。\")\n    elif\
+          \ scope_summary:\n        tail = \"（涉及任务编号：\" + \"、\".join(scope_ids) +\
+          \ \"）\" if scope_ids else \"\"\n        notes.append(\"范围确认\" + tail + \"\
+          ：本次只按「\" + scope_summary[:60] + \"」处理，范围之外的不动。\")\n    if notes:\n     \
+          \   answer = answer.rstrip() + \"\\n\\n\" + \"\\n\\n\".join(notes)\n   \
+          \ if not pending_text and (\"确认执行\" in answer):\n        answer = answer.rstrip()\
+          \ + \"\\n\\n（系统提示：这一轮没有生成可执行动作，回「确认执行」不会写入。先说清要改哪一条，我再给出动作。）\"\n    _EXEC_Q\
+          \ = re.compile(r\"标记为?完成|标成完成|改成完成|设为完成|状态(改为|改成)|归档掉?|删掉|删除掉?|忘掉|替换成?|改成\"\
+          )\n    if not pending_text and \"系统提示\" not in answer and _EXEC_Q.search(query\
+          \ or \"\"):\n        answer = answer.rstrip() + \"\\n\\n（系统提示：这句是让我动手的，但这一轮没生成可执行动作，所以什么都没改。再说一次要动哪一条、改成什么，我直接给你待确认的动作。）\"\
+          \n\n    _ans = (answer or \"\")\n    _digest = str(data.get(\"digest\")\
+          \ or \"\").strip() if isinstance(data, dict) else \"\"\n    _bdig = str(data.get(\"\
+          block_digest\") or \"\").strip() if isinstance(data, dict) else \"\"\n \
+          \   _lines = re.findall(r\"(?m)^\\s*(?:\\d+[\\.、)]|[-*•])\\s*(.+)$\", _ans)\n\
+          \    _brief = (_ans[:90].replace(\"\\n\", \" \") + \"\".join(\" | \" + x.strip()[:45]\
+          \ for x in _lines[:4]))[:280]\n    _my = (_digest[:80] if len(_digest) >=\
+          \ 6 else _brief)\n    _raw0 = (recent_turns or \"\").strip()\n    _blocks\
+          \ = []\n    _pend = \"\"\n    if _raw0.startswith(\"[摘要块]\"):\n        _k\
+          \ = _raw0.find(\"[近期]\")\n        if _k > 0:\n            for _line in _raw0[len(\"\
+          [摘要块]\"):_k].strip().split(\"\\n\"):\n                _m = re.match(r\"\
+          ^\\[块(\\d+)\\|(\\d+)-(\\d+)\\]\\s*(.*)$\", _line.strip())\n            \
+          \    if _m:\n                    _blocks.append({\"id\": int(_m.group(1)),\
+          \ \"a\": int(_m.group(2)), \"b\": int(_m.group(3)), \"text\": _m.group(4)})\n\
+          \            _pm = re.search(r\"\\[待压缩\\]\\s*(.+?)(?=\\n\\[近期\\]|\\Z)\"\
+          , recent_turns or \"\", re.S)\n            if _pm:\n                _pend\
+          \ = _pm.group(1).strip()[:600]\n            _raw0 = _raw0[_k + len(\"[近期]\"\
+          ):].strip()\n    _old_ps = [x for x in _raw0.split(\"\\n用户：\") if x.strip()]\
+          \ if _raw0 else []\n    _base = (max([b[\"b\"] for b in _blocks]) if _blocks\
+          \ else 0) + len(_old_ps) + 1\n    _raw = (_raw0 + \"\\n用户：\" + (query or\
+          \ \"\")[:80] + \"\\n我：\" + _my).strip()\n    _ps = [x for x in _raw.split(\"\
+          \\n用户：\") if x.strip()]\n    _drop = _ps[:-8] if len(_ps) > 8 else []\n\
+          \    _ps = _ps[-8:]\n    if _drop:\n        _pb = max([b[\"b\"] for b in\
+          \ _blocks]) if _blocks else 0\n        _nid = (max([b[\"id\"] for b in _blocks])\
+          \ + 1) if _blocks else 1\n        _blocks.append({\"id\": _nid, \"a\": _pb\
+          \ + 1, \"b\": _pb + len(_drop),\n                        \"text\": \"；\"\
+          .join(re.sub(r\"\\s+\", \" \", x)[:110] for x in _drop)[:280]})\n    if\
+          \ _pend and len(_blocks) >= 2:\n        _x, _y = _blocks[0], _blocks[1]\n\
+          \        _nt = _bdig[:240] if len(_bdig) >= 8 else (_x[\"text\"][:140] +\
+          \ \"；\" + _y[\"text\"][:140])[:260]\n        _blocks = [{\"id\": _x[\"id\"\
+          ], \"a\": _x[\"a\"], \"b\": _y[\"b\"], \"text\": _nt}] + _blocks[2:]\n \
+          \       _pend = \"\"\n    elif len(_blocks) > 3:\n        _x, _y = _blocks[0],\
+          \ _blocks[1]\n        _mg = (_x[\"text\"] + \"；\" + _y[\"text\"]).strip(\"\
+          ；\")\n        if len(_mg) > 600:\n            _pend = _mg[:800]\n      \
+          \      _blocks = [{\"id\": _x[\"id\"], \"a\": _x[\"a\"], \"b\": _y[\"b\"\
+          ], \"text\": _mg[:400]}] + _blocks[2:]\n        else:\n            _blocks\
+          \ = [{\"id\": _x[\"id\"], \"a\": _x[\"a\"], \"b\": _y[\"b\"], \"text\":\
+          \ _mg}] + _blocks[2:]\n    _blk_txt = \"\\n\".join(\"[块%d|%d-%d] %s\" %\
+          \ (b[\"id\"], b[\"a\"], b[\"b\"], b[\"text\"]) for b in _blocks)\n    if\
+          \ len(_blk_txt) > 900 and len(_blocks) > 1 and not _pend:\n        _blocks\
+          \ = _blocks[-2:]\n        _blk_txt = \"\\n\".join(\"[块%d|%d-%d] %s\" % (b[\"\
+          id\"], b[\"a\"], b[\"b\"], b[\"text\"][:200]) for b in _blocks)\n    if\
+          \ _pend and _blocks:\n        _blk_txt = _blk_txt + \"\\n[待压缩]\\n\" + _pend\n\
+          \    if _blocks:\n        recent_turns_new = \"[摘要块]\\n\" + _blk_txt + \"\
+          \\n[近期]\\n\" + \"\\n用户：\".join(_ps)\n    else:\n        recent_turns_new\
+          \ = \"\\n用户：\".join(_ps)\n    return {\n        \"state\": state,\n    \
+          \    \"state_suggestion\": state_suggestion,\n        \"pending_text\":\
+          \ pending_text,\n        \"answer\": answer,\n        \"memory_payload\"\
+          : memory_payload,\n        \"rescue_needed\": rescue_needed,\n        \"\
+          plan_json\": plan_json,\n        \"plan_id\": plan_id,\n        \"plan_version\"\
+          : plan_version,\n        \"plan_status\": plan_status,\n        \"recent_turns_new\"\
+          : recent_turns_new\n    }"
+        code_language: python3
+        outputs:
+          answer:
+            children: null
+            type: string
+          memory_payload:
+            children: null
+            type: string
+          pending_text:
+            children: null
+            type: string
+          plan_id:
+            children: null
+            type: string
+          plan_json:
+            children: null
+            type: string
+          plan_status:
+            children: null
+            type: string
+          plan_version:
+            children: null
+            type: string
+          recent_turns_new:
+            children: null
+            type: string
+          rescue_needed:
+            children: null
+            type: string
+          state:
+            children: null
+            type: string
+          state_suggestion:
+            children: null
+            type: string
+        selected: false
+        title: 解析对话输出
+        type: code
+        variables:
+        - value_selector:
+          - llm
+          - text
+          value_type: string
+          variable: raw_text
+        - value_selector:
+          - llm_fast
+          - text
+          value_type: string
+          variable: raw_fast
+        - value_selector:
+          - conversation
+          - plan_version
+          value_type: string
+          variable: previous_version
+        - value_selector:
+          - sys
+          - conversation_id
+          value_type: string
+          variable: conversation_id
+        - value_selector:
+          - conversation
+          - current_plan_json
+          value_type: string
+          variable: current_plan_json
+        - value_selector:
+          - conversation
+          - current_plan_id
+          value_type: string
+          variable: current_plan_id
+        - value_selector:
+          - conversation
+          - current_plan_status
+          value_type: string
+          variable: current_plan_status
+        - value_selector:
+          - sys
+          - query
+          variable: query
+        - value_selector:
+          - conversation
+          - current_state
+          variable: prev_state
+        - value_selector:
+          - '1796400000001'
+          - turn_state
+          value_type: string
+          variable: turn_state
+        - value_selector:
+          - conversation
+          - recent_turns
+          value_type: string
+          variable: recent_turns
+      height: 52
+      id: '1796290045101'
+      position:
+        x: 3740
+        y: 0
+      positionAbsolute:
+        x: 3740
+        y: 0
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\nimport re\n\ndef main(query: str, current_plan_json: str,\
+          \ current_plan_id: str, plan_version: str, current_plan_status: str, pending_action:\
+          \ str) -> dict:\n    text = (query or \"\").strip()\n    if re.search(r\"\
+          (你(现在)?(记得|记住了)我(哪些|什么|哪几|些什么)|记忆(清单|列表|都有啥)|有哪些记忆|查一下记忆|为什么(这么|这样)?(判断|认为|觉得|说)我|(依据|根据|凭据)(是)?什么|凭什么(这么|这样)?(说|判断|认为)|你怎么(知道|判断|得出)|这条记忆(哪来|怎么来|从哪))\"\
+          , text):\n        return {\"route\": \"memory_list\", \"plan_payload\":\
+          \ \"\", \"message\": \"\"}\n\n    m = re.search(r\"PA-[A-Za-z0-9_-]+-v[1-9]\\\
+          d*\", text)\n    if re.search(r\"(帮.{0,2}复盘|复盘(一下|一遍|完|下来|结论|结果)|做.{0,3}复盘|复个盘|回顾一下|回顾下|对一下|对照一下|进展怎么样|执行得怎么样|有没有按计划|做到哪了)\"\
+          , text):\n        return {\"route\": \"plan_review\", \"plan_payload\":\
+          \ (m.group(0) if m else \"\"), \"message\": \"\"}\n\n    cm = re.match(r\"\
+          ^(确认执行|确认删除)[。．.,，!！\\s]*(.*)$\", text)\n    if cm:\n        cmd = cm.group(1)\n\
+          \        tail = cm.group(2).strip()\n        p = (pending_action or \"\"\
+          ).strip()\n        if not p:\n            if cmd == \"确认执行\" and current_plan_status\
+          \ == \"pending_confirm\" and current_plan_json:\n                try:\n\
+          \                    _plan = json.loads(current_plan_json or \"{}\")\n \
+          \               except Exception:\n                    _plan = {}\n    \
+          \            if isinstance(_plan, dict) and _plan.get(\"plan_id\") == current_plan_id:\n\
+          \                    return {\"route\": \"confirm\", \"plan_payload\": json.dumps({\n\
+          \                        \"action\": \"plan.write\",\n                 \
+          \       \"plan_id\": current_plan_id,\n                        \"plan_version\"\
+          : str(plan_version),\n                        \"confirmed\": True,\n   \
+          \                     \"plan\": _plan\n                    }, ensure_ascii=False),\
+          \ \"message\": \"\"}\n            return {\"route\": \"invalid\", \"plan_payload\"\
+          : \"\", \"message\": \"当前没有待执行的动作，未执行任何外部写入。\"}\n        try:\n        \
+          \    obj = json.loads(p)\n        except Exception:\n            return\
+          \ {\"route\": \"invalid\", \"plan_payload\": \"\", \"message\": \"待执行动作已损坏，已忽略。\"\
+          }\n        risk = str(obj.get(\"risk\") or (\"P2\" if obj.get(\"type\")\
+          \ == \"memory.forget\" else \"P1\")).strip()\n        if risk == \"P2\"\
+          \ and cmd == \"确认执行\":\n            return {\"route\": \"invalid\", \"plan_payload\"\
+          : \"\", \"message\": \"这是删除或归档类操作，默认不执行。确认请回复「确认删除」。\"}\n        if risk\
+          \ != \"P2\" and cmd == \"确认删除\":\n            return {\"route\": \"invalid\"\
+          , \"plan_payload\": \"\", \"message\": \"这个动作不是删除类，回复「确认执行」即可。\"}\n    \
+          \    payload = json.dumps(obj.get(\"payload\") or {}, ensure_ascii=False)\n\
+          \        tail_clean = re.sub(r\"^(另外|然后|顺便|还有|再)[，,、\\s]*\", \"\", tail).strip()\n\
+          \        msg = (\"另：你说「\" + tail_clean[:40] + \"」，这一轮先不做，等这件确认完，我再接着办。\"\
+          ) if tail_clean else \"\"\n        return {\"route\": \"exec_confirm\",\
+          \ \"plan_payload\": payload, \"message\": msg}\n\n    if re.match(r\"^取消执行\"\
+          , text):\n        return {\"route\": \"exec_cancel\", \"plan_payload\":\
+          \ \"\", \"message\": \"已取消该动作，未调用外部写入。\"}\n\n    _NO_PEND = not str(pending_action\
+          \ or \"\").strip()\n    if _NO_PEND and current_plan_status == \"pending_confirm\"\
+          \ and current_plan_id:\n        if re.fullmatch(r\"(确认|就按这个来|就按这个|按这个来|就这个|就这样|就按你说的|写进去|落库吧?|存进去|就这么定)[。．.,，!！\\\
+          s]*\", text):\n            try:\n                _p = json.loads(current_plan_json\
+          \ or \"{}\")\n            except Exception:\n                _p = {}\n \
+          \           if isinstance(_p, dict) and _p.get(\"plan_id\") == current_plan_id:\n\
+          \                return {\"route\": \"confirm\", \"plan_payload\": json.dumps({\n\
+          \                    \"action\": \"plan.write\", \"plan_id\": current_plan_id,\n\
+          \                    \"plan_version\": str(plan_version), \"confirmed\"\
+          : True, \"plan\": _p\n                }, ensure_ascii=False), \"message\"\
+          : \"\"}\n        if re.fullmatch(r\"(取消|先不写|不写了|算了|先不做|这个计划不做了)[。．.,，!！\\\
+          s]*\", text):\n            return {\"route\": \"cancel\", \"plan_payload\"\
+          : \"\", \"message\": \"行，这份先不写进去了。想改哪块直接说。\"}\n\n    confirm = re.fullmatch(r\"\
+          确认写入\\s+(\\S+)\", text)\n    cancel = re.fullmatch(r\"取消写入\\s+(\\S+)\",\
+          \ text)\n    route = \"normal\"\n    plan_payload = \"\"\n    message =\
+          \ \"\"\n\n    if (text.startswith(\"确认写入\") or text.startswith(\"取消写入\"\
+          )) and not confirm and not cancel:\n        return {\"route\": \"invalid\"\
+          , \"plan_payload\": \"\", \"message\": \"命令格式不完整。请使用：确认写入 <计划编号> 或 取消写入\
+          \ <计划编号>。\"}\n\n    command = confirm or cancel\n    if command:\n     \
+          \   requested_id = command.group(1)\n        if not current_plan_id or current_plan_status\
+          \ != \"pending_confirm\":\n            return {\"route\": \"invalid\", \"\
+          plan_payload\": \"\", \"message\": \"当前没有处于待确认状态的计划，未执行任何外部写入。\"}\n    \
+          \    if requested_id != current_plan_id:\n            return {\"route\"\
+          : \"invalid\", \"plan_payload\": \"\", \"message\": \"计划编号与当前待确认计划不一致，未执行任何外部写入。\"\
+          }\n\n        if cancel:\n            return {\"route\": \"cancel\", \"plan_payload\"\
+          : \"\", \"message\": \"已取消计划 \" + requested_id + \"。未调用外部写入，Notion 未创建该计划。\"\
+          }\n\n        try:\n            plan = json.loads(current_plan_json or \"\
+          {}\")\n        except Exception:\n            plan = {}\n        if not\
+          \ isinstance(plan, dict) or plan.get(\"plan_id\") != current_plan_id:\n\
+          \            return {\"route\": \"invalid\", \"plan_payload\": \"\", \"\
+          message\": \"当前计划内容缺失或编号不一致，未执行任何外部写入。\"}\n        plan_payload = json.dumps({\n\
+          \            \"action\": \"plan.write\",\n            \"plan_id\": current_plan_id,\n\
+          \            \"plan_version\": str(plan_version),\n            \"confirmed\"\
+          : True,\n            \"plan\": plan\n        }, ensure_ascii=False)\n  \
+          \      route = \"confirm\"\n\n    return {\"route\": route, \"plan_payload\"\
+          : plan_payload, \"message\": message}"
+        code_language: python3
+        outputs:
+          message:
+            children: null
+            type: string
+          plan_payload:
+            children: null
+            type: string
+          route:
+            children: null
+            type: string
+        selected: false
+        title: 识别计划命令
+        type: code
+        variables:
+        - value_selector:
+          - sys
+          - query
+          value_type: string
+          variable: query
+        - value_selector:
+          - conversation
+          - current_plan_json
+          value_type: string
+          variable: current_plan_json
+        - value_selector:
+          - conversation
+          - current_plan_id
+          value_type: string
+          variable: current_plan_id
+        - value_selector:
+          - conversation
+          - plan_version
+          value_type: string
+          variable: plan_version
+        - value_selector:
+          - conversation
+          - current_plan_status
+          value_type: string
+          variable: current_plan_status
+        - value_selector:
+          - conversation
+          - pending_action
+          value_type: string
+          variable: pending_action
+      height: 52
+      id: '1796298609981'
+      position:
+        x: 2380
+        y: 0
+      positionAbsolute:
+        x: 2380
+        y: 0
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: is
+            id: 301390a6-0aec-4774-a344-a6ed792d187d
+            value: normal
+            varType: string
+            variable_selector:
+            - '1796298609981'
+            - route
+          logical_operator: and
+        - case_id: 222fff30-ffb9-4edb-86ae-fd019efe07ff
+          conditions:
+          - comparison_operator: is
+            id: 282adf9b-8840-4270-8c38-fd434ecc49f3
+            value: confirm
+            varType: string
+            variable_selector:
+            - '1796298609981'
+            - route
+          logical_operator: and
+        - case_id: 37017b0f-00b7-4aa4-95f5-0f56bf4aad66
+          conditions:
+          - comparison_operator: is
+            id: f1d8a2c3-f3a1-445b-bb62-c8fec88915d1
+            value: cancel
+            varType: string
+            variable_selector:
+            - '1796298609981'
+            - route
+          logical_operator: and
+        - case_id: exec_confirm
+          conditions:
+          - comparison_operator: is
+            id: a3000000-0000-4000-8000-000000000001
+            value: exec_confirm
+            varType: string
+            variable_selector:
+            - '1796298609981'
+            - route
+          logical_operator: and
+        - case_id: exec_cancel
+          conditions:
+          - comparison_operator: is
+            id: a3000000-0000-4000-8000-000000000002
+            value: exec_cancel
+            varType: string
+            variable_selector:
+            - '1796298609981'
+            - route
+          logical_operator: and
+        - case_id: memory_list
+          conditions:
+          - comparison_operator: is
+            id: a4000000-0000-4000-8000-000000000001
+            value: memory_list
+            varType: string
+            variable_selector:
+            - '1796298609981'
+            - route
+          logical_operator: and
+        - case_id: plan_review
+          conditions:
+          - comparison_operator: is
+            id: b4000000-0000-4000-8000-000000000001
+            value: plan_review
+            varType: string
+            variable_selector:
+            - '1796298609981'
+            - route
+          logical_operator: and
+        selected: false
+        title: 分发对话与计划命令
+        type: if-else
+      height: 508
+      id: '1796298924604'
+      position:
+        x: 2720
+        y: 0
+      positionAbsolute:
+        x: 2720
+        y: 0
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-1796301000001
+            key: ''
+            type: text
+            value: '{{#1796298609981.plan_payload#}}'
+          type: json
+        default_value:
+        - key: body
+          type: string
+          value: '{"status": "Unknown", "unreachable": true, "error": "计划写入请求没送达 n8n，或送达后没拿到回执"}'
+        - key: status_code
+          type: number
+          value: 0
+        error_strategy: default-value
+        headers: 'X-Personal-Agent-Key: YOUR_N8N_WEBHOOK_KEY
+
+          X-Personal-Agent-User: YOUR_USER_ID
+
+          X-Agent-Source: {{#sys.user_id#}}'
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: 写入已确认计划
+        type: http-request
+        url: http://n8n:5678/webhook/personal-agent
+        variables: []
+      height: 173
+      id: '1796301000001'
+      position:
+        x: 3060
+        y: 560
+      positionAbsolute:
+        x: 3060
+        y: 560
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-1796301000002
+            key: ''
+            type: text
+            value: '{{#1796290045101.memory_payload#}}'
+          type: json
+        default_value:
+        - key: body
+          type: string
+          value: '{"status": "Unknown", "unreachable": true, "error": "事实保存请求没送达 n8n，或送达后没拿到回执"}'
+        - key: status_code
+          type: number
+          value: 0
+        error_strategy: default-value
+        headers: 'X-Personal-Agent-Key: YOUR_N8N_WEBHOOK_KEY
+
+          X-Personal-Agent-User: YOUR_USER_ID
+
+          X-Agent-Source: {{#sys.user_id#}}'
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: 保存本轮事实
+        type: http-request
+        url: http://n8n:5678/webhook/personal-agent
+        variables: []
+      height: 173
+      id: '1796301000002'
+      position:
+        x: 5100
+        y: -260
+      positionAbsolute:
+        x: 5100
+        y: -260
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        items:
+        - id: a0000000-0000-4000-8000-000000000001
+          input_type: variable
+          operation: over-write
+          value:
+          - '1796290045101'
+          - plan_json
+          variable_selector:
+          - conversation
+          - current_plan_json
+        - id: a0000000-0000-4000-8000-000000000002
+          input_type: variable
+          operation: over-write
+          value:
+          - '1796290045101'
+          - plan_id
+          variable_selector:
+          - conversation
+          - current_plan_id
+        - id: a0000000-0000-4000-8000-000000000003
+          input_type: variable
+          operation: over-write
+          value:
+          - '1796290045101'
+          - plan_version
+          variable_selector:
+          - conversation
+          - plan_version
+        - id: a0000000-0000-4000-8000-000000000004
+          input_type: variable
+          operation: over-write
+          value:
+          - '1796290045101'
+          - plan_status
+          variable_selector:
+          - conversation
+          - current_plan_status
+        - id: a0000000-0000-4000-8000-000000000005
+          input_type: variable
+          operation: over-write
+          value:
+          - '1796290045101'
+          - state
+          variable_selector:
+          - conversation
+          - current_state
+        - id: a0000000-0000-4000-8000-000000000006
+          input_type: variable
+          operation: over-write
+          value:
+          - propose
+          - pending_text
+          variable_selector:
+          - conversation
+          - pending_action
+        - id: a0000000-0000-4000-8000-000000000007
+          input_type: variable
+          operation: over-write
+          value:
+          - '1796290045101'
+          - state_suggestion
+          variable_selector:
+          - conversation
+          - state_suggestion
+        selected: false
+        title: 保存计划会话状态
+        type: assigner
+        version: '2'
+      height: 240
+      id: '1796301000003'
+      position:
+        x: 4420
+        y: 0
+      positionAbsolute:
+        x: 4420
+        y: 0
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: not empty
+            id: a0000000-0000-4000-8000-000000000005
+            value: ''
+            varType: string
+            variable_selector:
+            - '1796290045101'
+            - memory_payload
+          logical_operator: and
+        selected: false
+        title: 判断本轮事实保存
+        type: if-else
+      height: 140
+      id: '1796301000004'
+      position:
+        x: 4760
+        y: 0
+      positionAbsolute:
+        x: 4760
+        y: 0
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\ndef main(raw_text: str, current_plan_id: str) -> dict:\n\
+          \    try:\n        data = json.loads(raw_text or \"{}\")\n    except Exception:\n\
+          \        data = {}\n    if not isinstance(data, dict):\n        data = {}\n\
+          \    status = str(data.get(\"status\", \"Failed\"))\n    plan_id = str(data.get(\"\
+          plan_id\") or current_plan_id)\n    execution = data.get(\"execution\")\
+          \ if isinstance(data.get(\"execution\"), dict) else {}\n    content = str(execution.get(\"\
+          content\", \"\")).strip()\n    if status == \"Succeeded\":\n        new_status\
+          \ = \"written\"\n        if data.get(\"deduplicated\"):\n            answer\
+          \ = \"\\u8ba1\\u5212 \" + plan_id + \" \\u5df2\\u6709\\u6267\\u884c\\u8bb0\\\
+          u5f55\\uff0c\\u672c\\u6b21\\u8fd4\\u56de\\u53bb\\u91cd\\u7ed3\\u679c\\uff0c\\\
+          u6ca1\\u6709\\u91cd\\u590d\\u521b\\u5efa\\u8ba1\\u5212\\u3002\"\n      \
+          \  else:\n            answer = \"\\u8ba1\\u5212 \" + plan_id + \" \\u5df2\\\
+          u5199\\u5165 Notion\\u3002\"\n        answer += \"\\n\\n\\u771f\\u5b9e\\\
+          u6267\\u884c\\u72b6\\u6001\\uff1aSucceeded\"\n        if content:\n    \
+          \        answer += \"\\n\" + content\n        if execution.get(\"url\"):\n\
+          \            answer += \"\\n\\u6267\\u884c\\u8bb0\\u5f55\\uff1a\" + str(execution.get(\"\
+          url\"))\n    elif status == \"Unknown\":\n        new_status = \"write_unknown\"\
+          \n        answer = \"\\u8ba1\\u5212 \" + plan_id + \" \\u7684\\u5199\\u5165\\\
+          u7ed3\\u679c\\u4e0d\\u786e\\u5b9a\\uff1a\\u8bf7\\u6c42\\u6ca1\\u5230\\u8fbe\\\
+          uff0c\\u6216\\u8005\\u5230\\u8fbe\\u4e86\\u4f46\\u56de\\u6267\\u4e22\\u4e86\\\
+          u3002\\u5b83\\u53ef\\u80fd\\u5df2\\u7ecf\\u5199\\u8fdb Notion\\uff0c\\u4e5f\\\
+          u53ef\\u80fd\\u6ca1\\u5199\\u3002\\u5148\\u4e0d\\u8981\\u91cd\\u590d\\u63d0\\\
+          u4ea4\\uff0c\\u4e0b\\u6b21\\u8bfb\\u5e93\\u6838\\u5bf9\\u540e\\u544a\\u8bc9\\\
+          u4f60\\u3002\"\n    else:\n        new_status = \"write_partial\" if status\
+          \ == \"Partial\" else \"write_failed\"\n        answer = \"\\u8ba1\\u5212\
+          \ \" + plan_id + \" \\u672a\\u5b8c\\u6210\\u5199\\u5165\\u3002\\n\\u771f\\\
+          u5b9e\\u6267\\u884c\\u72b6\\u6001\\uff1a\" + status\n        if data.get(\"\
+          error\"):\n            answer += \"\\n\\u539f\\u56e0\\uff1a\" + str(data.get(\"\
+          error\"))\n    return {\"answer\": answer, \"new_status\": new_status}\n"
+        code_language: python3
+        outputs:
+          answer:
+            children: null
+            type: string
+          new_status:
+            children: null
+            type: string
+        selected: false
+        title: 整理计划真实执行结果
+        type: code
+        variables:
+        - value_selector:
+          - '1796301000001'
+          - body
+          value_type: string
+          variable: raw_text
+        - value_selector:
+          - conversation
+          - current_plan_id
+          value_type: string
+          variable: current_plan_id
+      height: 52
+      id: '1796301000005'
+      position:
+        x: 3400
+        y: 560
+      positionAbsolute:
+        x: 3400
+        y: 560
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\ndef main(raw_text: str, original_answer: str) -> dict:\n\
+          \    try:\n        data = json.loads(raw_text or \"{}\")\n    except Exception:\n\
+          \        data = {}\n    if not isinstance(data, dict):\n        data = {}\n\
+          \    status = str(data.get(\"status\", \"Failed\"))\n    answer = original_answer\
+          \ or \"\"\n    nl = chr(10)\n    if status == \"Succeeded\":\n        pass\
+          \  # 保存成功不回执，避免打断对话\n    elif status == \"Unknown\":\n        answer +=\
+          \ nl + nl + \"本轮事实的保存结果不确定：可能已存进 Notion，也可能没有。不用重复说一次，下次读记忆时能核对出来。\"\n \
+          \   else:\n        answer += nl + nl + \"本轮事实保存失败，未将其视为已记住。\"\n        if\
+          \ data.get(\"error\"):\n            answer += \"原因：\" + str(data.get(\"\
+          error\"))\n    return {\"answer\": answer}"
+        code_language: python3
+        outputs:
+          answer:
+            children: null
+            type: string
+        selected: false
+        title: 整理事实保存结果
+        type: code
+        variables:
+        - value_selector:
+          - '1796301000002'
+          - body
+          value_type: string
+          variable: raw_text
+        - value_selector:
+          - '1796290045101'
+          - answer
+          value_type: string
+          variable: original_answer
+      height: 52
+      id: '1796301000006'
+      position:
+        x: 5440
+        y: -260
+      positionAbsolute:
+        x: 5440
+        y: -260
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        items:
+        - id: a0000000-0000-4000-8000-000000000006
+          input_type: variable
+          operation: over-write
+          value:
+          - '1796301000005'
+          - new_status
+          variable_selector:
+          - conversation
+          - current_plan_status
+        selected: false
+        title: 标记计划写入状态
+        type: assigner
+        version: '2'
+      height: 84
+      id: '1796301000007'
+      position:
+        x: 3740
+        y: 560
+      positionAbsolute:
+        x: 3740
+        y: 560
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        items:
+        - id: a0000000-0000-4000-8000-000000000007
+          input_type: constant
+          operation: over-write
+          value: Cancelled
+          variable_selector:
+          - conversation
+          - current_plan_status
+        selected: false
+        title: 标记计划已取消
+        type: assigner
+        version: '2'
+      height: 84
+      id: '1796301000008'
+      position:
+        x: 3060
+        y: 820
+      positionAbsolute:
+        x: 3060
+        y: 820
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        answer: '{{#1796301000006.answer#}}'
+        selected: false
+        title: 回复并反馈事实结果
+        type: answer
+        variables: []
+      height: 102
+      id: '1796301000009'
+      position:
+        x: 5780
+        y: -260
+      positionAbsolute:
+        x: 5780
+        y: -260
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        answer: '{{#1796301000005.answer#}}'
+        selected: false
+        title: 回复计划真实结果
+        type: answer
+        variables: []
+      height: 102
+      id: '1796301000010'
+      position:
+        x: 4080
+        y: 560
+      positionAbsolute:
+        x: 4080
+        y: 560
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        answer: '{{#1796298609981.message#}}'
+        selected: false
+        title: 回复计划取消
+        type: answer
+        variables: []
+      height: 102
+      id: '1796301000011'
+      position:
+        x: 3400
+        y: 820
+      positionAbsolute:
+        x: 3400
+        y: 820
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        answer: '{{#1796298609981.message#}}'
+        selected: false
+        title: 回复无效计划命令
+        type: answer
+        variables: []
+      height: 102
+      id: '1796301000012'
+      position:
+        x: 3060
+        y: 2140
+      positionAbsolute:
+        x: 3060
+        y: 2140
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\nimport re\nfrom datetime import datetime, timezone, timedelta\n\
+          \nSTRONG = ['新闻','最新','实时','热搜','刚刚','股价','汇率','油价','比分','赛况','天气','气温','下雨','下雪','温度']\n\
+          KEYWORDS = STRONG\nTIME_WORDS = ['几点', '什么时间', '什么日期', '今天几号', '几月几号', '星期几',\
+          \ '周几', '现在时间', '今天是几']\nWEATHER_WORDS = ['天气', '气温', '下雨', '下雪', '温度',\
+          \ '冷不冷', '热不热', '穿什么', '带伞']\nOTHER_CITY = ['北京','上海','广州','深圳','杭州','南京','武汉','成都','重庆','西安','天津','厦门','泉州','苏州','长沙','郑州','青岛','大连','昆明','哈尔滨','沈阳','合肥','南昌','济南','宁波']\n\
+          EXAM_WORDS = ['四级','六级','雅思','托福','考研','考公','公务员','教资','教师资格','法考','注会','CPA','期末','期中','高考','中考','专升本']\n\
+          SCHED_WORDS = ['下个月','下周','下星期','这个月','本月','月底','月初','什么时候','几号','哪天','几月','考期','开考','计划','安排','备考']\n\
+          \n_tz = timezone(timedelta(hours=8))\n_dt = datetime.now(_tz)\n_today =\
+          \ '%d年%02d月%02d日' % (_dt.year, _dt.month, _dt.day)\n\n\ndef main(query:\
+          \ str) -> dict:\n    text = (query or '').strip()\n    none = {'kind': 'none',\
+          \ 'need': 'no', 'search_query': '', 'payload': '{}'}\n    if not text:\n\
+          \        return none\n    if text.startswith('确认写入') or text.startswith('取消写入'):\n\
+          \        return none\n    if len(text) <= 20 and any(w in text for w in\
+          \ TIME_WORDS):\n        return none\n    if any(w in text for w in WEATHER_WORDS)\
+          \ and not any(c in text for c in OTHER_CITY) and '新闻' not in text:\n   \
+          \     return dict(none, kind='weather')\n    if any(w in text for w in EXAM_WORDS)\
+          \ and any(s in text for s in SCHED_WORDS):\n        q = re.sub(r'\\s+',\
+          \ ' ', text)[:120]\n        body = {\n            'model': 'deepseek-flash',\n\
+          \            'max_tokens': 2000,\n            'messages': [{'role': 'user',\
+          \ 'content': '今天是' + _today + '。请检索「' + q + '」涉及的确切日期安排（考试时间、报名起止、截止日期等），优先教育考试院、官方机构、政府官网等权威来源，给出准确日期和来源：'}],\n\
+          \            'tools': [{'type': 'web_search_20250305', 'name': 'web_search',\
+          \ 'max_uses': 3}],\n        }\n        return {'kind': 'web', 'need': 'yes',\
+          \ 'search_query': q, 'payload': json.dumps(body, ensure_ascii=False)}\n\
+          \    if not any(k in text for k in STRONG):\n        return none\n    q\
+          \ = re.sub(r'\\s+', ' ', text)[:120]\n    body = {\n        'model': 'deepseek-flash',\n\
+          \        'max_tokens': 2000,\n        'messages': [{'role': 'user', 'content':\
+          \ '今天是' + _today + '。请检索「' + q + '」最近24小时的最新报道，只保留今天发布、可核实的内容，优先政府官网、官方机构、新华社、央视、人民网等权威来源，并给出每条信息的发布时间：'}],\n\
+          \        'tools': [{'type': 'web_search_20250305', 'name': 'web_search',\
+          \ 'max_uses': 3}],\n    }\n    return {'kind': 'web', 'need': 'yes', 'search_query':\
+          \ q, 'payload': json.dumps(body, ensure_ascii=False)}\n"
+        code_language: python3
+        outputs:
+          kind:
+            children: null
+            type: string
+          need:
+            children: null
+            type: string
+          payload:
+            children: null
+            type: string
+          search_query:
+            children: null
+            type: string
+        selected: false
+        title: 判断是否联网
+        type: code
+        variables:
+        - value_selector:
+          - sys
+          - query
+          value_type: string
+          variable: query
+      height: 52
+      id: web_intent
+      position:
+        x: 1020
+        y: 0
+      positionAbsolute:
+        x: 1020
+        y: 0
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: weather
+          conditions:
+          - comparison_operator: is
+            id: a1000000-0000-4000-8000-000000000011
+            value: weather
+            varType: string
+            variable_selector:
+            - web_intent
+            - kind
+          logical_operator: and
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: is
+            id: a1000000-0000-4000-8000-000000000001
+            value: 'yes'
+            varType: string
+            variable_selector:
+            - web_intent
+            - need
+          logical_operator: and
+        selected: false
+        title: 需要联网吗
+        type: if-else
+      height: 172
+      id: web_if
+      position:
+        x: 1360
+        y: 0
+      positionAbsolute:
+        x: 1360
+        y: 0
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: b1000000-0000-4000-8000-000000000001
+            key: ''
+            type: text
+            value: '{{#web_intent.payload#}}'
+          type: raw-text
+        headers: 'Content-Type:application/json
+
+          x-api-key:YOUR_ANTHROPIC_API_KEY
+
+          anthropic-version:2023-06-01'
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 10
+          max_read_timeout: 180
+          max_write_timeout: 20
+        title: 联网搜索
+        type: http-request
+        url: http://YOUR_LLM_GATEWAY:3000/v1/messages
+        variables: []
+      height: 137
+      id: web_call
+      position:
+        x: 1700
+        y: -300
+      positionAbsolute:
+        x: 1700
+        y: -300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\nimport re\n\nTIER_A = ('.gov.cn', 'xinhua', 'news.cn',\
+          \ 'cctv', 'people.com.cn', 'chinanews.com.cn',\n          'sciencenet.cn',\
+          \ 'cas.cn', '.edu.cn', 'who.int', 'un.org')\nTIER_B = ('ifeng.com', 'thepaper.cn',\
+          \ 'jiemian.com', 'caixin.com', 'yicai.com',\n          '36kr.com', 'infoq.cn',\
+          \ 'cls.cn', 'stcn.com', 'eeo.com.cn', '21jingji.com',\n          'nbd.com.cn',\
+          \ 'ce.cn', 'gmw.cn', 'china.com.cn', 'huanqiu.com')\nTIER_BAD = ('zhidao.baidu.com',\
+          \ 'wenku.baidu.com', 'baijiahao.baidu.com',\n            'jingyan.baidu.com',\
+          \ 'tieba.baidu.com', 'zhihu.com/question')\n\n\ndef _tier(url):\n    u =\
+          \ (url or '').lower()\n    if any(d in u for d in TIER_A):\n        return\
+          \ 0\n    if any(d in u for d in TIER_B):\n        return 1\n    if any(d\
+          \ in u for d in TIER_BAD):\n        return 3\n    return 2\n\n\ndef main(raw:\
+          \ str = '', wx: str = '') -> dict:\n    if (wx or '').strip():\n       \
+          \ return {'text': wx[:3500]}\n    items = []\n    try:\n        d = json.loads(raw\
+          \ or '{}')\n        for b in d.get('content') or []:\n            if isinstance(b,\
+          \ dict) and b.get('type') == 'web_search_tool_result':\n               \
+          \ for r in (b.get('content') or []):\n                    if not isinstance(r,\
+          \ dict):\n                        continue\n                    t = (r.get('title')\
+          \ or '').strip()\n                    u = (r.get('url') or '').strip()\n\
+          \                    s = (r.get('snippet') or '').strip().replace('\\n',\
+          \ ' ')\n                    if not (t or u):\n                        continue\n\
+          \                    items.append({'t': t, 'u': u, 's': s[:240], 'tier':\
+          \ _tier(u)})\n    except Exception:\n        pass\n    seen = set()\n  \
+          \  uniq = []\n    for it in items:\n        k = (it['t'][:60] or it['u'][:60])\n\
+          \        if k in seen:\n            continue\n        seen.add(k)\n    \
+          \    uniq.append(it)\n    uniq.sort(key=lambda x: x['tier'])\n    high =\
+          \ [x for x in uniq if x['tier'] <= 1]\n    low = [x for x in uniq if x['tier']\
+          \ >= 2][:3]\n    labels = {0: 'A级', 1: 'B级', 2: 'C级', 3: 'C级低'}\n    lines\
+          \ = []\n    for it in high + low:\n        host = re.sub(r'^https?://',\
+          \ '', it['u']).split('/')[0]\n        lines.append('[%s %s] %s\\n%s\\n%s'\
+          \ % (labels[it['tier']], host, it['t'], it['u'], it['s']))\n    if not lines:\n\
+          \        lines.append('（本次搜索没有拿到可核实的结果）')\n    return {'text': '\\n\\n'.join(lines)[:3500]}\n"
+        code_language: python3
+        outputs:
+          text:
+            children: null
+            type: string
+        selected: false
+        title: 整理联网结果
+        type: code
+        variables:
+        - value_selector:
+          - web_call
+          - body
+          value_type: string
+          variable: raw
+        - value_selector:
+          - weather_merge
+          - text
+          value_type: string
+          variable: wx
+      height: 52
+      id: web_merge
+      position:
+        x: 2040
+        y: 0
+      positionAbsolute:
+        x: 2040
+        y: 0
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data: []
+          type: none
+        headers: ''
+        method: get
+        params: ''
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 500
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 8
+          max_read_timeout: 15
+          max_write_timeout: 8
+        title: 天气数据
+        type: http-request
+        url: https://api.open-meteo.com/v1/forecast?latitude=YOUR_LATITUDE&longitude=YOUR_LONGITUDE&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia/Shanghai&forecast_days=3
+        variables: []
+      height: 281
+      id: weather_call
+      position:
+        x: 1360
+        y: -620
+      positionAbsolute:
+        x: 1360
+        y: -620
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n_CODE = {0: '晴', 1: '大部晴朗', 2: '多云', 3: '阴', 45: '雾',\
+          \ 48: '雾凇',\n         51: '小毛毛雨', 53: '毛毛雨', 55: '大毛毛雨', 56: '冻毛毛雨', 57:\
+          \ '冻雨',\n         61: '小雨', 63: '中雨', 65: '大雨', 66: '冻雨', 67: '强冻雨',\n \
+          \        71: '小雪', 73: '中雪', 75: '大雪', 77: '米雪',\n         80: '小阵雨', 81:\
+          \ '阵雨', 82: '强阵雨', 85: '小阵雪', 86: '阵雪',\n         95: '雷阵雨', 96: '雷阵雨伴冰雹',\
+          \ 99: '强雷暴伴冰雹'}\n\n\ndef _d(c):\n    try:\n        return _CODE.get(int(c),\
+          \ '未知(%s)' % c)\n    except Exception:\n        return '未知'\n\n\ndef main(raw:\
+          \ str) -> dict:\n    parts = []\n    try:\n        d = json.loads(raw or\
+          \ '{}')\n        cur = d.get('current') or {}\n        daily = d.get('daily')\
+          \ or {}\n        parts.append('本地实时天气（接口实测，%s）：%s，气温 %s°C，体感 %s°C，湿度 %s%%，风速\
+          \ %s km/h' % (\n            cur.get('time', ''), _d(cur.get('weather_code')),\
+          \ cur.get('temperature_2m'),\n            cur.get('apparent_temperature'),\
+          \ cur.get('relative_humidity_2m'), cur.get('wind_speed_10m')))\n       \
+          \ times = daily.get('time') or []\n        mx = daily.get('temperature_2m_max')\
+          \ or []\n        mn = daily.get('temperature_2m_min') or []\n        pp\
+          \ = daily.get('precipitation_probability_max') or []\n        dc = daily.get('weather_code')\
+          \ or []\n        for i in range(min(3, len(times))):\n            parts.append('%s：%s，%s~%s°C，降水概率\
+          \ %s%%' % (\n                times[i], _d(dc[i] if i < len(dc) else None),\n\
+          \                mn[i] if i < len(mn) else '-', mx[i] if i < len(mx) else\
+          \ '-',\n                pp[i] if i < len(pp) else '-'))\n    except Exception:\n\
+          \        parts = []\n    return {'text': '\\n'.join(parts)}\n"
+        code_language: python3
+        outputs:
+          text:
+            children: null
+            type: string
+        selected: false
+        title: 整理天气
+        type: code
+        variables:
+        - value_selector:
+          - weather_call
+          - body
+          value_type: string
+          variable: raw
+      height: 52
+      id: weather_merge
+      position:
+        x: 1700
+        y: -620
+      positionAbsolute:
+        x: 1700
+        y: -620
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import re\nfrom datetime import datetime, timezone, timedelta\n\nFAST_HINTS\
+          \ = ['润色', '改写', '翻译', '总结一下这段', '提炼', '改成', '格式化', '列个清单',\n          \
+          \    '写个', '起个名', '缩写', '扩写', '纠错', '错别字', '解释一下', '什么是', '怎么读', '念什么',\n\
+          \              '次方', '开方', '平方', '根号', '多少度', '几位小数']\nFULL_HINTS = ['我的',\
+          \ '我要', '我想', '我该', '我觉得', '我的计划', '计划', '项目', '职业', '工作',\n           \
+          \   '求职', '选择', '决定', '迷茫', '焦虑', '纠结', '要不要', '该不该', '怎么办',\n         \
+          \     '建议', '评价', '复盘', '记得', '忘', '之前', '上次', '安排', '沟通', '关系', '投资']\n\
+          \n_tz = timezone(timedelta(hours=8))\n_dt = datetime.now(_tz)\n_mon = _dt\
+          \ - timedelta(days=_dt.weekday())\n_sun = _mon + timedelta(days=6)\n_now\
+          \ = '%d年%02d月%02d日 星期%s %02d:%02d（北京时间 UTC+8；本周为 %s 周一 至 %s 周日，一周以周一为第一天）'\
+          \ % (\n    _dt.year, _dt.month, _dt.day, '一二三四五六日'[_dt.weekday()], _dt.hour,\
+          \ _dt.minute,\n    _mon.strftime('%Y-%m-%d'), _sun.strftime('%Y-%m-%d'))\n\
+          \n\ndef main(query: str) -> dict:\n    t = (query or '').strip()\n    path\
+          \ = 'full'\n    _self = re.search(r'我(现在|最近|更|不想|想|觉得|该|要|的|在|已经|还是|也|有|是|没)',\
+          \ t)\n    if 0 < len(t) <= 120 and any(h in t for h in FAST_HINTS) and not\
+          \ any(f in t for f in FULL_HINTS) and not _self:\n        path = 'fast'\n\
+          \    _arith = re.compile(r'^[\\s\\d\\.\\+\\-\\*/×÷=＝()（）]+(?:等于|是多少|是)?\\\
+          s*(?:几|多少)?[?？]?$')\n    if path != 'fast' and 0 < len(t) <= 40 and _arith.match(t):\n\
+          \        path = 'fast'\n    return {'path': path, 'now': _now}\n"
+        code_language: python3
+        outputs:
+          now:
+            children: null
+            type: string
+          path:
+            children: null
+            type: string
+        selected: false
+        title: 判断走哪条路
+        type: code
+        variables:
+        - value_selector:
+          - sys
+          - query
+          value_type: string
+          variable: query
+      height: 52
+      id: route
+      position:
+        x: 340
+        y: 0
+      positionAbsolute:
+        x: 340
+        y: 0
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: fast
+          conditions:
+          - comparison_operator: is
+            id: a2000000-0000-4000-8000-000000000001
+            value: fast
+            varType: string
+            variable_selector:
+            - entry_fmt
+            - path
+          logical_operator: and
+        - case_id: chat
+          conditions:
+          - comparison_operator: is
+            id: a2000000-0000-4000-8000-000000000002
+            value: chat
+            varType: string
+            variable_selector:
+            - entry_fmt
+            - path
+          logical_operator: and
+        selected: false
+        title: 走哪条入口
+        type: if-else
+      height: 172
+      id: route_if
+      position:
+        x: 680
+        y: 0
+      positionAbsolute:
+        x: 680
+        y: 0
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        memory:
+          query_prompt_template: '{{#sys.query#}}
+
+
+            {{#sys.files#}}'
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: false
+            size: 10
+        model:
+          completion_params:
+            max_tokens: 800
+            temperature: 0.3
+          mode: chat
+          name: deepseek-v4.1-flash-1214
+          provider: langgenius/openai_api_compatible/openai_api_compatible
+        prompt_template:
+        - role: system
+          text: '【当前时间】{{#route.now#}}
+
+
+            你是用户的个人助理。这一轮只做快速回答，不要展开分析，不要提计划。
+
+
+            规则：
+
+            - 直接给答案，简短，不寒暄、不铺垫。
+
+            - 不编造事实与数字，不确定就直说不确定。
+
+            - 必须只输出一个 json 代码块，不要输出任何其他文字，格式：
+
+            ```json
+
+            {"answer": "给用户的回答", "mode": "fast", "memory_facts": []}
+
+            ```
+
+
+            memory_facts 只在这轮用户说出明确的客观事实时才填，最多一条，没有就留空数组：
+
+            可以填：用户自身情况、当前目标、时间地点、现实约束、明确偏好。
+
+            不要填：情绪、感慨、评价、猜测、玩笑。
+
+            结构：{"key":"小写英文点分命名","name":"简短名称","content":"客观事实","scope":"适用范围","source_quote":"用户本轮原话"}
+
+            拿不准就不填，宁可空数组。'
+        - role: user
+          text: '{{#sys.query#}}'
+        selected: false
+        title: 快速回答
+        type: llm
+        vision:
+          enabled: false
+      height: 88
+      id: llm_fast
+      position:
+        x: 3740
+        y: -1080
+      positionAbsolute:
+        x: 3740
+        y: -1080
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-exec
+            key: ''
+            type: text
+            value: '{{#1796298609981.plan_payload#}}'
+          type: json
+        default_value:
+        - key: body
+          type: string
+          value: '{"status": "Unknown", "unreachable": true, "error": "动作没送达 n8n，或送达后没拿到回执"}'
+        - key: status_code
+          type: number
+          value: 0
+        error_strategy: default-value
+        headers: 'X-Personal-Agent-Key: YOUR_N8N_WEBHOOK_KEY
+
+          X-Personal-Agent-User: YOUR_USER_ID
+
+          X-Agent-Source: {{#sys.user_id#}}'
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        timeout:
+          max_connect_timeout: 10
+          max_read_timeout: 30
+          max_write_timeout: 10
+        title: 执行待办动作
+        type: http-request
+        url: http://n8n:5678/webhook/personal-agent
+      height: 173
+      id: exec_call
+      position:
+        x: 3060
+        y: 1080
+      positionAbsolute:
+        x: 3060
+        y: 1080
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\ndef _fmt(body: str) -> dict:\n    try:\n        d =\
+          \ json.loads(body or \"{}\")\n    except Exception:\n        d = {}\n  \
+          \  status = str(d.get(\"status\", \"\")).strip()\n    act = str(d.get(\"\
+          action\", \"\")).strip()\n    if status == \"Unknown\":\n        return\
+          \ {\"message\": \"执行结果不确定：这次没拿到回执（请求没送到，或送到了但响应丢了）。先别重复操作，我去库里核对到底写没写，再告诉你。\"\
+          , \"ok\": \"0\"}\n    if status == \"Partial\":\n        if act == \"plan.write\"\
+          :\n            ts = d.get(\"tasks\") or []\n            ft = int(d.get(\"\
+          failed_tasks\") or 0)\n            msg = \"部分完成：计划已写入，任务成功 \" + str(len(ts))\
+          \ + \" 条\" + (\"，失败 \" + str(ft) + \" 条\" if ft else \"\") + \"。失败的部分不能当作已完成，需要重试。\"\
+          \n        else:\n            msg = \"部分完成：部分对象已写入，部分未成功，需要逐条核对。\"\n    \
+          \    return {\"message\": msg, \"ok\": \"0\"}\n    if status == \"Succeeded\"\
+          :\n        if act == \"task.set_status\":\n            _nm = str(d.get(\"\
+          task_name\") or \"\").strip()\n            _st = str(d.get(\"new_status\"\
+          , \"\"))\n            msg = (\"已执行：「\" + _nm + \"」状态已改为「\" + _st + \"」。\"\
+          ) if _nm else (\"已执行：任务状态已改为「\" + _st + \"」。\")\n        elif act == \"\
+          memory.save_fact\":\n            _k = str(d.get(\"key\") or \"\").strip()\n\
+          \            msg = (\"已执行：记忆「\" + _k + \"」已写入。\") if _k else \"已执行：记忆已写入。\"\
+          \n        elif act == \"memory.replace\":\n            _k = str(d.get(\"\
+          key\") or \"\").strip()\n            msg = (\"已执行：记忆「\" + _k + \"」已替换——旧的那条已归档、新的已写入，两条都能恢复。\"\
+          ) if _k else \"已执行：记忆已替换，旧条已归档、新条已写入，两条都能恢复。\"\n        elif act == \"memory.restrict\"\
+          :\n            msg = \"已执行：这条限制已写入，之后每轮都按它执行，可以随时撤销。\"\n        elif act\
+          \ == \"memory.confirm_inference\":\n            msg = \"已执行：这条推断已写入长期记忆。\"\
+          \n        elif act == \"plan.update\":\n            parts = []\n       \
+          \     if d.get(\"title\"):\n                parts.append(\"任务名\")\n    \
+          \        if d.get(\"description\"):\n                parts.append(\"说明\"\
+          )\n            msg = \"已执行：这条任务的\" + \"和\".join(parts or [\"内容\"]) + \"\
+          已更新。\"\n        elif act == \"memory.forget\":\n            msg = \"已执行：这条记忆已归档，之后不会再被读取。\"\
+          \n        else:\n            msg = \"已执行。\"\n    else:\n        msg = \"\
+          执行未成功：\" + str(d.get(\"error\") or \"未知原因\")\n    return {\"message\": msg,\
+          \ \"ok\": \"1\" if status == \"Succeeded\" else \"0\"}\n\n\ndef main(body:\
+          \ str, message: str = \"\") -> dict:\n    r = _fmt(body)\n    m = (message\
+          \ or \"\").strip()\n    if m:\n        r[\"message\"] = str(r.get(\"message\"\
+          , \"\")).rstrip() + \"\\n\\n\" + m\n    return r\n"
+        code_language: python3
+        outputs:
+          message:
+            children: null
+            type: string
+          ok:
+            children: null
+            type: string
+        selected: false
+        title: 整理执行结果
+        type: code
+        variables:
+        - value_selector:
+          - exec_call
+          - body
+          value_type: string
+          variable: body
+        - value_selector:
+          - '1796298609981'
+          - message
+          value_type: string
+          variable: message
+      height: 52
+      id: exec_fmt
+      position:
+        x: 3400
+        y: 1080
+      positionAbsolute:
+        x: 3400
+        y: 1080
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        items:
+        - id: a0000000-0000-4000-8000-000000000007
+          input_type: variable
+          operation: clear
+          value:
+          - conversation
+          - pending_action
+          variable_selector:
+          - conversation
+          - pending_action
+        selected: false
+        title: 清空待办动作
+        type: assigner
+        version: '2'
+      height: 84
+      id: exec_clear
+      position:
+        x: 3740
+        y: 1080
+      positionAbsolute:
+        x: 3740
+        y: 1080
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        answer: '{{#exec_fmt.message#}}'
+        selected: false
+        title: 回复执行结果
+        type: answer
+        variables: []
+      height: 102
+      id: exec_answer
+      position:
+        x: 4080
+        y: 1080
+      positionAbsolute:
+        x: 4080
+        y: 1080
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        answer: 已取消该动作，没有调用任何外部写入。
+        selected: false
+        title: 回复取消执行
+        type: answer
+        variables: []
+      height: 116
+      id: cancel_answer
+      position:
+        x: 3060
+        y: 1340
+      positionAbsolute:
+        x: 3060
+        y: 1340
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\nimport re\n\n\ndef _pick(rows, q, keys):\n    if not rows:\n\
+          \        return None\n    if len(rows) == 1:\n        return rows[0]\n \
+          \   for r in rows:\n        for k in keys:\n            name = str(r.get(k)\
+          \ or \"\")\n            if name and name in q:\n                return r\n\
+          \    stop = {\"把\", \"那个\", \"这条\", \"任务\", \"标记\", \"完成\", \"取消\", \"帮我\"\
+          , \"一下\", \"忘掉\", \"忘记\", \"记忆\", \"过时\"}\n    toks = [x for x in re.split(r\"\
+          [\\s，。、\\\"“”'']+\", q) if len(x) >= 2 and x not in stop]\n    for r in\
+          \ rows:\n        for k in keys:\n            name = str(r.get(k) or \"\"\
+          )\n            if name and any(t in name for t in toks):\n             \
+          \   return r\n    return None\n\n\ndef main(query: str, body: str, parse_pending:\
+          \ str = \"\") -> dict:\n    q = (query or \"\").strip()\n    fallback =\
+          \ (parse_pending or \"\").strip()\n    try:\n        ctx = json.loads(body\
+          \ or \"{}\")\n    except Exception:\n        ctx = {}\n    records = ctx.get(\"\
+          records\") or []\n    task_rows = ctx.get(\"tasks\") if isinstance(ctx.get(\"\
+          tasks\"), list) else records\n\n    want_done = bool(re.search(r\"(标记|改成|设为|标为|变更为).{0,6}(完成|做完|搞定|done)\"\
+          , q, re.I)) \\\n        or bool(re.search(r\"(做完了|已经做完|完成了|搞定了)\", q))\n\
+          \    want_drop = bool(re.search(r\"(取消|放弃|不做了)\", q)) and \"任务\" in q\n\n\
+          \    if want_done or want_drop:\n        tasks = [r for r in task_rows if\
+          \ str(r.get(\"type\")) == \"Task\" and str(r.get(\"status\")) in (\"Active\"\
+          , \"\")]\n        target = _pick(tasks, q, [\"name\"])\n        tid = str((target\
+          \ or {}).get(\"id\") or \"\")\n        if re.match(r\"^[0-9a-fA-F-]{32,36}$\"\
+          , tid):\n            status = \"Dropped\" if want_drop else \"Done\"\n \
+          \           summary = \"把「\" + str(target.get(\"name\")) + \"」\" + (\"标记为放弃\"\
+          \ if want_drop else \"标记为完成\")\n            return {\"pending_text\": json.dumps({\"\
+          type\": \"task.set_status\", \"risk\": \"P1\", \"summary\": summary,\n \
+          \               \"payload\": {\"action\": \"task.set_status\", \"task_page_id\"\
+          : tid, \"status\": status}}, ensure_ascii=False)}\n\n    forget_hit = bool(re.search(r\"\
+          (忘掉|忘记|别记|不要记|不用记|删掉这条|这条(已经)?过时|过时了|当时的想法|不再适用|记错了|不准了)\", q))\n    if\
+          \ forget_hit:\n        mems = [r for r in records if str(r.get(\"type\"\
+          )) in (\"Fact\", \"Inference\") and str(r.get(\"status\")) in (\"Active\"\
+          , \"\")]\n        target = _pick(mems, q, [\"name\", \"key\"])\n       \
+          \ pid = str((target or {}).get(\"id\") or \"\")\n        if re.match(r\"\
+          ^[0-9a-fA-F-]{32,36}$\", pid):\n            summary = \"把「\" + str(target.get(\"\
+          name\")) + \"」这条记忆归档\"\n            return {\"pending_text\": json.dumps({\"\
+          type\": \"memory.forget\", \"risk\": \"P2\", \"summary\": summary,\n   \
+          \             \"payload\": {\"action\": \"memory.forget\", \"page_id\":\
+          \ pid}}, ensure_ascii=False)}\n\n    if fallback:\n        return {\"pending_text\"\
+          : fallback}\n    return {\"pending_text\": \"\"}\n"
+        code_language: python3
+        outputs:
+          pending_text:
+            children: null
+            type: string
+        selected: false
+        title: 生成待执行动作
+        type: code
+        variables:
+        - value_selector:
+          - sys
+          - query
+          value_type: string
+          variable: query
+        - value_selector:
+          - '1796289254396'
+          - body
+          value_type: string
+          variable: body
+        - value_selector:
+          - '1796290045101'
+          - pending_text
+          value_type: string
+          variable: parse_pending
+      height: 52
+      id: propose
+      position:
+        x: 4080
+        y: 0
+      positionAbsolute:
+        x: 4080
+        y: 0
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-memlist
+            key: ''
+            type: text
+            value: '{"action": "memory.list"}'
+          type: json
+        headers: 'X-Personal-Agent-Key: YOUR_N8N_WEBHOOK_KEY
+
+          X-Personal-Agent-User: YOUR_USER_ID
+
+          X-Agent-Source: {{#sys.user_id#}}'
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: 读取记忆清单
+        type: http-request
+        url: http://n8n:5678/webhook/personal-agent
+        variables: []
+      height: 137
+      id: mem_list_call
+      position:
+        x: 3060
+        y: 1600
+      positionAbsolute:
+        x: 3060
+        y: 1600
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef main(body: str) -> dict:\n    try:\n        d\
+          \ = json.loads(body or \"{}\")\n    except Exception:\n        d = {}\n\
+          \    if not isinstance(d, dict):\n        d = {}\n    if d.get(\"status\"\
+          ) == \"Succeeded\":\n        return {\"text\": str(d.get(\"text\") or \"\
+          没有可显示的记忆。\"), \"count\": int(d.get(\"count\") or 0)}\n    return {\"text\"\
+          : \"读取记忆失败：\" + str(d.get(\"error\") or \"未知错误\") + \"。没有编造内容。\", \"count\"\
+          : 0}\n"
+        code_language: python3
+        outputs:
+          count:
+            children: null
+            type: number
+          text:
+            children: null
+            type: string
+        selected: false
+        title: 整理记忆清单
+        type: code
+        variables:
+        - value_selector:
+          - mem_list_call
+          - body
+          value_type: string
+          variable: body
+      height: 52
+      id: mem_list_fmt
+      position:
+        x: 3400
+        y: 1600
+      positionAbsolute:
+        x: 3400
+        y: 1600
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        answer: '{{#mem_list_fmt.text#}}'
+        selected: false
+        title: 回复记忆清单
+        type: answer
+        variables: []
+      height: 102
+      id: mem_list_answer
+      position:
+        x: 3740
+        y: 1600
+      positionAbsolute:
+        x: 3740
+        y: 1600
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: kv-review
+            key: ''
+            type: text
+            value: '{"action": "plan.review", "plan_id": "{{#1796298609981.plan_payload#}}"}'
+          type: json
+        headers: 'X-Personal-Agent-Key: YOUR_N8N_WEBHOOK_KEY
+
+          X-Personal-Agent-User: YOUR_USER_ID
+
+          X-Agent-Source: {{#sys.user_id#}}'
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: 读取复盘数据
+        type: http-request
+        url: http://n8n:5678/webhook/personal-agent
+        variables: []
+      height: 137
+      id: review_call
+      position:
+        x: 3060
+        y: 1880
+      positionAbsolute:
+        x: 3060
+        y: 1880
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef main(body: str) -> dict:\n    try:\n        d\
+          \ = json.loads(body or \"{}\")\n    except Exception:\n        d = {}\n\
+          \    if not isinstance(d, dict) or d.get(\"status\") != \"OK\":\n      \
+          \  reason = str((d or {}).get(\"error\") or \"暂时没有可以复盘的计划\")\n        return\
+          \ {\"text\": \"【无可复盘数据】\" + reason, \"ok\": \"0\"}\n    p = d.get(\"plan\"\
+          ) or {}\n    st = d.get(\"stats\") or {}\n    lines = []\n    lines.append(\"\
+          计划：\" + str(p.get(\"name\") or \"\") + \"（\" + str(p.get(\"plan_id\") or\
+          \ \"\") + \"）\")\n    lines.append(\"创建于 \" + str(p.get(\"created_time\"\
+          ) or \"\")[:10] + \"，Notion 状态 \" + str(p.get(\"notion_status\") or \"\"\
+          ))\n    lines.append(\"目标与下一步：\" + str(p.get(\"goal\") or \"\").strip())\n\
+          \    lines.append(\"任务 \" + str(st.get(\"total\", 0)) + \" 个：完成 \" + str(st.get(\"\
+          done\", 0)) + \"、进行中 \" + str(st.get(\"active\", 0)) + \"、已放弃 \" + str(st.get(\"\
+          dropped\", 0)) + \"、自创建以来从未动过 \" + str(st.get(\"untouched\", 0)))\n    for\
+          \ t in (d.get(\"tasks\") or []):\n        lines.append(\"- [\" + str(t.get(\"\
+          status\") or \"\") + \"] \" + str(t.get(\"title\") or \"\") + \"（id \" +\
+          \ str(t.get(\"page_id\") or \"\") + \"，负责人 \" + str(t.get(\"owner\") or\
+          \ \"未标注\") + \"，最后更新 \" + str(t.get(\"updated\") or \"\")[:10] + \"）\")\n\
+          \    e = d.get(\"execution\")\n    if e:\n        lines.append(\"写入记录：\"\
+          \ + str(e.get(\"status\") or \"\") + \" | \" + str(e.get(\"content\") or\
+          \ \"\").replace(\"\\n\", \" \")[:400])\n    else:\n        lines.append(\"\
+          写入记录：没有执行记录\")\n    return {\"text\": \"\\n\".join(lines), \"ok\": \"1\"\
+          }\n"
+        code_language: python3
+        outputs:
+          ok:
+            children: null
+            type: string
+          text:
+            children: null
+            type: string
+        selected: false
+        title: 整理复盘数据
+        type: code
+        variables:
+        - value_selector:
+          - review_call
+          - body
+          value_type: string
+          variable: body
+      height: 52
+      id: review_fmt
+      position:
+        x: 3400
+        y: 1880
+      positionAbsolute:
+        x: 3400
+        y: 1880
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        memory:
+          query_prompt_template: '{{#sys.query#}}
+
+
+            {{#sys.files#}}'
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: false
+            size: 10
+        model:
+          completion_params:
+            temperature: 0.3
+          mode: chat
+          name: deepseek-v4.1-flash-1214
+          provider: langgenius/openai_api_compatible/openai_api_compatible
+        prompt_template:
+        - role: user
+          text: '【当前时间】{{#route.now#}}
+
+
+            你在做复盘。输入是这份计划当初的设想，和它的真实执行数据。你只做一件事：把设想和实际对上，指出差异从哪来。
+
+
+            如果输入以【无可复盘数据】开头，只输出那段原因，不要输出五项。
+
+
+            否则按五项说，有几项说几项：
+
+            1. 这个计划当初默认了什么会成立
+
+            2. 实际发生了什么
+
+            3. 差异归因：哪些是环境或时间造成，哪些是当初判断不准
+
+            4. 计划该怎么调，具体到哪条任务该改、该删、该加
+
+            5. 哪些判断需要修正
+
+
+            硬规则：
+
+            - 只写输入里有的。没开始不等于失败，如实说成"还没产生结果"。
+
+            - 不鼓励、不喊加油、不做总结陈词、不复述任务清单。
+
+            - 直接分点，不用标题层级。
+
+            - 正文不超过 400 字。
+
+
+            【变更提议】
+
+            如果第 4 项有明确到"某一条任务该怎么动"的结论，在正文后面另起一行输出一个 json 代码块，只允许一条，两种形态之一：
+
+            ```json
+
+            {"review_change": {"action": "task.set_status", "task_page_id": "<输入里那个任务的
+            id>", "status": "Dropped", "reason": "一句话"}}
+
+            ```
+
+            ```json
+
+            {"review_change": {"action": "plan.update", "task_page_id": "<输入里那个任务的
+            id>", "title": "改后的任务名", "description": "改后的说明", "reason": "一句话"}}
+
+            ```
+
+            规则：
+
+            - 最多一条，挑最该动的那条。没有明确结论就不输出这个代码块。
+
+            - "某条并进另一条""某条重复了不用做""某条可以撤"→ 用 task.set_status + Dropped。
+
+            - "某条该改时间、改做法、改范围、改说明"→ 用 plan.update，只写要改的字段，没改的字段不要出现。
+
+            - task_page_id 必须逐字复制输入里该任务的 id，不许自己编，不许改格式。
+
+            - status 只能是 Done 或 Dropped。用户没说做完了的，一律不许标 Done。
+
+            - plan.update 的 title 不超过 200 字，description 不超过 2000 字。
+
+            - 这个代码块只是提议，不会自动执行，用户确认后才生效。
+
+
+            【计划与执行数据】
+
+            {{#review_fmt.text#}}
+
+
+            【用户这句话】
+
+            {{#sys.query#}}'
+        selected: false
+        title: 复盘分析
+        type: llm
+        vision:
+          enabled: false
+      height: 88
+      id: review_brain
+      position:
+        x: 3740
+        y: 1880
+      positionAbsolute:
+        x: 3740
+        y: 1880
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        answer: '{{#review_clean.text#}}{{#review_clean.suffix#}}
+
+
+          这轮结论要记进决策档案的话，说一声，我给一条待确认的记录，你确认后我才写入。'
+        selected: false
+        title: 回复复盘
+        type: answer
+        variables: []
+      height: 152
+      id: review_answer
+      position:
+        x: 4420
+        y: 1880
+      positionAbsolute:
+        x: 4420
+        y: 1880
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\nimport re\n\n\ndef main(text: str, pending_action: str,\
+          \ source: str) -> dict:\n    t = (text or \"\").strip()\n    t = re.sub(r\"\
+          <!--dify-deepseek-reasoning-->\", \"\", t)\n    t = re.sub(r\"<think>.*?</think>\"\
+          , \"\", t, flags=re.S)\n    t = re.sub(r\"^<think>.*\", \"\", t, flags=re.S).strip()\n\
+          \n    change = None\n    match = re.search(r\"```json\\s*(.*?)\\s*```\"\
+          , t, re.S)\n    if match:\n        try:\n            obj = json.loads(match.group(1))\n\
+          \        except Exception:\n            obj = None\n        if isinstance(obj,\
+          \ dict) and isinstance(obj.get(\"review_change\"), dict):\n            change\
+          \ = obj.get(\"review_change\")\n        t = re.sub(r\"```json\\s*.*?\\s*```\"\
+          , \"\", t, flags=re.S).strip()\n\n    pending = (pending_action or \"\"\
+          ).strip()\n    suffix = \"\"\n\n    if change is not None:\n        act\
+          \ = str(change.get(\"action\") or \"\").strip()\n        tid = str(change.get(\"\
+          task_page_id\") or \"\").strip()\n        st = str(change.get(\"status\"\
+          ) or \"\").strip()\n        title = str(change.get(\"title\") or \"\").strip()\n\
+          \        desc = str(change.get(\"description\") or \"\").strip()\n     \
+          \   valid_id = (\n            re.fullmatch(r\"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\"\
+          , tid) is not None\n            and tid in (source or \"\")\n        )\n\
+          \        if act == \"task.set_status\" and valid_id and st in (\"Done\"\
+          , \"Dropped\"):\n            label = \"完成\" if st == \"Done\" else \"放弃\"\
+          \n            pending = json.dumps({\n                \"type\": \"task.set_status\"\
+          ,\n                \"summary\": \"复盘后调整：把指出的那条任务标记为\" + label,\n       \
+          \         \"payload\": {\"action\": \"task.set_status\", \"task_page_id\"\
+          : tid, \"status\": st}\n            }, ensure_ascii=False)\n           \
+          \ suffix = \"\\n\\n已按复盘结论生成 1 条变更待确认：把其中一条任务标记为「\" + label + \"」。回复「确认执行」生效，回复「取消执行」放弃。其余调整没有自动执行，需要哪条再说。\"\
+          \n        elif act == \"plan.update\" and valid_id and (title or desc) and\
+          \ len(title) <= 200 and len(desc) <= 2000:\n            payload = {\"action\"\
+          : \"plan.update\", \"task_page_id\": tid}\n            if title:\n     \
+          \           payload[\"title\"] = title\n            if desc:\n         \
+          \       payload[\"description\"] = desc\n            fields = []\n     \
+          \       if title:\n                fields.append(\"任务名\")\n            if\
+          \ desc:\n                fields.append(\"说明\")\n            pending = json.dumps({\n\
+          \                \"type\": \"plan.update\",\n                \"summary\"\
+          : \"复盘后调整：改这条任务的\" + \"和\".join(fields),\n                \"payload\": payload\n\
+          \            }, ensure_ascii=False)\n            suffix = \"\\n\\n已按复盘结论生成\
+          \ 1 条变更待确认：把其中一条任务的\" + \"和\".join(fields) + \"改成上面的版本。回复「确认执行」写入，回复「取消执行」放弃。其余调整没有自动执行。\"\
+          \n        else:\n            suffix = \"\\n\\n复盘里提到的那条调整没有通过校验（任务 id 对不上、字段为空或超长），没有生成待执行动作。要改哪条，直接告诉我。\"\
+          \n    elif re.search(r\"(调整|改成|改为|调到|提前|延后|删掉|删除|新增|加上|换成|设成|挪到)\", t):\n\
+          \        suffix = \"\\n\\n以上都还没动你的计划，Notion 里是原样。要落地，直接告诉我改哪条、改成什么，例如「把真题摸底改成\
+          \ 12-10 只做阅读一项」，我出草稿给你确认后写入。\"\n\n    if not t:\n        t = \"这次复盘没有生成有效内容。数据已经读到了，可以再让我跑一次。\"\
+          \n\n    return {\"text\": t, \"suffix\": suffix, \"pending\": pending, \"\
+          state\": \"复盘更新\", \"state_suggestion\": \"\"}\n"
+        code_language: python3
+        outputs:
+          pending:
+            children: null
+            type: string
+          state:
+            children: null
+            type: string
+          state_suggestion:
+            children: null
+            type: string
+          suffix:
+            children: null
+            type: string
+          text:
+            children: null
+            type: string
+        selected: false
+        title: 清理复盘输出
+        type: code
+        variables:
+        - value_selector:
+          - review_brain
+          - text
+          value_type: string
+          variable: text
+        - value_selector:
+          - conversation
+          - pending_action
+          value_type: string
+          variable: pending_action
+        - value_selector:
+          - review_fmt
+          - text
+          value_type: string
+          variable: source
+      height: 52
+      id: review_clean
+      position:
+        x: 4080
+        y: 1880
+      positionAbsolute:
+        x: 4080
+        y: 1880
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        items:
+        - id: a0000000-0000-4000-8000-0000000000c1
+          input_type: variable
+          operation: over-write
+          value:
+          - review_clean
+          - pending
+          variable_selector:
+          - conversation
+          - pending_action
+        - id: a0000000-0000-4000-8000-0000000000c2
+          input_type: variable
+          operation: over-write
+          value:
+          - review_clean
+          - state
+          variable_selector:
+          - conversation
+          - current_state
+        - id: a0000000-0000-4000-8000-0000000000c3
+          input_type: variable
+          operation: over-write
+          value:
+          - review_clean
+          - state_suggestion
+          variable_selector:
+          - conversation
+          - state_suggestion
+        selected: false
+        title: 写入复盘变更
+        type: assigner
+        version: '2'
+      height: 136
+      id: review_pending
+      position:
+        x: 4260
+        y: 1880
+      positionAbsolute:
+        x: 4260
+        y: 1880
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import re\n\nSIX = (\"倾听与澄清\", \"分析与挑战\", \"决策支持\", \"任务规划\", \"授权执行\"\
+          , \"复盘更新\")\nACCEPT = re.compile(r\"^(可以|行|好|好的|好啊|好呀|同意|来吧|开始吧|就这么办|那就这样|按你说的|没问题|就这样)[。！!，,\\\
+          s]*$\")\n\n\ndef main(query: str = \"\", prev_state: str = \"\", prev_suggestion:\
+          \ str = \"\") -> dict:\n    q = str(query or \"\").strip()\n    prev = str(prev_state\
+          \ or \"\").strip()\n    sug = str(prev_suggestion or \"\").strip()\n   \
+          \ if prev not in SIX:\n        prev = \"\"\n    state = prev or \"倾听与澄清\"\
+          \n    reason = \"沿用上一轮状态\" if prev else \"首轮默认状态\"\n    source = \"carry\"\
+          \n    rules = [\n        (r\"(你理解错了|你搞错了|不是这个意思|我没这么说|你误会了)\", \"倾听与澄清\"\
+          , \"用户指出理解有误，回退到倾听与澄清\", \"rollback\"),\n        (r\"(前提(就)?不对|这个假设不成立|假设(错|有误)了|前提(不成立|站不住))\"\
+          , \"分析与挑战\", \"关键假设被推翻，回退重新分析\", \"rollback\"),\n        (r\"(结果(和|跟)(想|预期)的?(不一样|不同)|没达到预期|不是这个结果|执行结果不对)\"\
+          , \"复盘更新\", \"执行结果与预期不符，回退到复盘\", \"rollback\"),\n        (r\"(先别问|别问了|直接给(我)?方案|直接说方案)\"\
+          , \"分析与挑战\", \"用户要求直接给方案，不先追问\", \"rule\"),\n        (r\"(只是(想)?说|就想说|听我说|先听我)\"\
+          , \"倾听与澄清\", \"用户只想表达，不需要分析\", \"rule\"),\n        (r\"(别(再)?分析|帮我安排|直接安排|给我排|帮我排|排一下|排个|安排一下)\"\
+          , \"任务规划\", \"用户要求直接安排任务\", \"rule\"),\n        (r\"(这个(方案)?不行|重新想|换个思路)\"\
+          , \"分析与挑战\", \"用户否定当前方案\", \"rule\"),\n        (r\"(先别(操作|动|执行)|别调工具|先不要写)\"\
+          , \"任务规划\", \"用户要求先不执行\", \"rule\"),\n        (r\"(计划.{0,6}(?:不做了|不用了|不要了|取消|作废)|(?:这个|那个)计划.{0,4}(?:取消|算了)|目标.{0,4}(?:改|换)了|重新定.{0,4}目标)\"\
+          , \"任务规划\", \"用户要改计划目标\", \"rule\"),\n        (r\"(做完了|已经完成|帮.{0,2}复盘|复盘(一下|一遍|完|下来|结论|结果)|做.{0,3}复盘|复个盘|回顾一下|结果怎么样|进展如何|我.{0,8}(投了|投递了|面了)|已经投了|约.{0,6}面试|面试(完了|过了)|拿到.{0,6}offer|入职了)\"\
+          , \"复盘更新\", \"用户反馈执行结果或外部回应，进入复盘\", \"rule\"),\n        (r\"(比一下|比一比|对比|哪几条|几条路|哪个更合适|哪个更适合)\"\
+          , \"分析与挑战\", \"用户要求比较方向，进入分析\", \"rule\"),\n        (r\"(合理吗|合理不|行不行|能行吗|靠谱吗|靠不靠谱|对不对|有问题吗|有没有问题|这样行吗)\"\
+          , \"分析与挑战\", \"用户要求评价现有安排，进入分析\", \"rule\"),\n        (r\"(怎么办|选哪个|要不要|哪个好|怎么选|该不该)\"\
+          , \"决策支持\", \"面临需要取舍的选择\", \"rule\"),\n        (r\"(标记为?完成|标成完成|改成完成|状态(改为|改成)|设为完成|归档掉|把.{0,10}(记忆|记录|那条|这条).{0,6}(归档|删|忘))\"\
+          , \"授权执行\", \"用户要求对已有数据动手，进入授权执行\", \"rule\"),\n    ]\n    for pat, target,\
+          \ why, kind in rules:\n        if re.search(pat, q):\n            state,\
+          \ reason, source = target, why, kind\n            break\n    if source ==\
+          \ \"carry\" and sug in SIX and len(q) <= 12 and ACCEPT.match(q):\n     \
+          \   state = sug\n        reason = \"用户接受上一轮的建议，进入\" + sug\n        source\
+          \ = \"accept\"\n    return {\"turn_state\": state, \"reason\": reason, \"\
+          source\": source}\n"
+        code_language: python3
+        outputs:
+          reason:
+            children: null
+            type: string
+          source:
+            children: null
+            type: string
+          turn_state:
+            children: null
+            type: string
+        selected: false
+        title: 判定本轮状态
+        type: code
+        variables:
+        - value_selector:
+          - sys
+          - query
+          value_type: string
+          variable: query
+        - value_selector:
+          - conversation
+          - current_state
+          value_type: string
+          variable: prev_state
+        - value_selector:
+          - conversation
+          - state_suggestion
+          value_type: string
+          variable: prev_suggestion
+      height: 52
+      id: '1796400000001'
+      position:
+        x: 1120
+        y: -120
+      positionAbsolute:
+        x: 1120
+        y: -120
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: has
+          conditions:
+          - comparison_operator: contains
+            id: b2000000-0000-4000-8000-000000000001
+            value: answer
+            varType: string
+            variable_selector:
+            - llm_fast
+            - text
+          logical_operator: and
+        selected: false
+        title: 快速回答有内容吗
+        type: if-else
+      height: 124
+      id: fast_guard
+      position:
+        x: 4020
+        y: -1080
+      positionAbsolute:
+        x: 4020
+        y: -1080
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        items:
+        - id: ec86ffe4-018c-4902-bf89-ff6de0c24f3d
+          input_type: variable
+          operation: over-write
+          value:
+          - '1796290045101'
+          - recent_turns_new
+          variable_selector:
+          - conversation
+          - recent_turns
+        selected: false
+        title: 追加对话历史
+        type: assigner
+        version: '2'
+      height: 84
+      id: hist_assign
+      position:
+        x: 3740
+        y: -80
+      positionAbsolute:
+        x: 3740
+        y: -80
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "def main(error_message: str) -> dict:\n    s = (error_message or \"\
+          \").lower()\n    if any(k in s for k in [\"429\", \"rate limit\", \"too\
+          \ many\", \"quota\"]):\n        t = \"刚才问得有点密，模型那边暂时限流了。等一分钟左右再发一次就行，你这条消息没丢。\"\
+          \n    elif any(k in s for k in [\"500\", \"502\", \"503\", \"504\", \"internal\
+          \ server\", \"bad gateway\", \"unavailable\", \"server error\"]):\n    \
+          \    t = \"这次没能生成回答——模型服务暂时不可用，稍等一会儿再发一次。你的消息没丢，不用重说一遍细节。\"\n    else:\n\
+          \        t = \"模型那边一直没回话，一分钟都没响应，多半是网络或服务不稳。等一会儿再发一次，你这条消息没丢。\"\n    return\
+          \ {\"text\": t}\n"
+        code_language: python3
+        outputs:
+          text:
+            children: null
+            type: string
+        selected: false
+        title: 错误分类
+        type: code
+        variables:
+        - value_selector:
+          - llm
+          - error_message
+          value_type: string
+          variable: error_message
+      height: 52
+      id: err_fmt
+      position:
+        x: 3900
+        y: 620
+      positionAbsolute:
+        x: 3900
+        y: 620
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        answer: '{{#err_fmt.text#}}'
+        selected: false
+        title: 错误回复
+        type: answer
+        variables: []
+      height: 102
+      id: err_answer
+      position:
+        x: 4240
+        y: 620
+      positionAbsolute:
+        x: 4240
+        y: 620
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: is
+            id: b0000000-0000-4000-8000-000000000001
+            value: 'yes'
+            varType: string
+            variable_selector:
+            - '1796290045101'
+            - rescue_needed
+          logical_operator: and
+        selected: false
+        title: 漏了 JSON 吗
+        type: if-else
+      height: 148
+      id: rescue_if
+      position:
+        x: 5100
+        y: 420
+      positionAbsolute:
+        x: 5100
+        y: 420
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        model:
+          completion_params:
+            temperature: 0.1
+          mode: chat
+          name: deepseek-v4.1-flash-1214
+          provider: langgenius/openai_api_compatible/openai_api_compatible
+        prompt_template:
+        - role: system
+          text: '你是记忆提取器。输入是用户本轮原话和助手本轮正文。你的任务只有一个：从用户原话里把值得长期保存的客观事实提取出来，输出 JSON。
+
+
+            规则：
+
+            1. 只提取用户明确陈述的客观事实：日程安排、物品设备、人物、地点、时间、数值金额、偏好、正在做的事。
+
+            2. 不提取：一时情绪、闲聊寒暄、你的推断、敏感信息（健康症状、收入债务、家庭矛盾、用药就医）。
+
+            3. key 用小写英文点分命名，如 gear.gpu、schedule.golf、family.sister。
+
+            4. source_quote 必须逐字复制用户原话里的片段，不能改写。
+
+            5. 用户明确说了「别记」「不用记」的，整条都不提取，输出空数组。
+
+            6. 没有可提取的事实就输出空数组，不要凑数。
+
+            7. 同一对象的多个属性必须合并成一条：同一件物品的品牌、型号、尺寸、价格、购买时间写进同一条 fact 的 content 里，不要拆成多条。
+
+            8. 最多 5 条。
+
+
+            只输出一个 JSON 代码块，不要任何解释文字：
+
+            ```json
+
+            {"facts":[{"key":"...","name":"简短中文名","content":"一句概括","scope":"长期","source_quote":"用户原话片段"}]}
+
+            ```'
+        - role: user
+          text: '用户本轮原话：{{#sys.query#}}
+
+
+            助手本轮正文：{{#1796290045101.answer#}}'
+        selected: false
+        title: 补救提取事实
+        type: llm
+        vision:
+          enabled: false
+      height: 88
+      id: rescue_llm
+      position:
+        x: 5440
+        y: 420
+      positionAbsolute:
+        x: 5440
+        y: 420
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\nimport re\n\ndef main(raw_text: str, original_answer:\
+          \ str) -> dict:\n    text = (raw_text or \"\").strip()\n    text = re.sub(r\"\
+          ```json\\s*(.*?)\\s*```\", r\"\\1\", text, flags=re.S).strip()\n    facts\
+          \ = []\n    data = None\n    try:\n        data = json.loads(text)\n   \
+          \ except Exception:\n        m = re.search(r\"\\{.*\\}\", text, re.S)\n\
+          \        if m:\n            try:\n                data = json.loads(m.group(0))\n\
+          \            except Exception:\n                data = None\n    if isinstance(data,\
+          \ dict) and isinstance(data.get(\"facts\"), list):\n        facts = data[\"\
+          facts\"]\n    valid = []\n    seen = set()\n    for f in facts:\n      \
+          \  if not isinstance(f, dict):\n            continue\n        key = str(f.get(\"\
+          key\", \"\")).strip()\n        content = str(f.get(\"content\", \"\")).strip()\n\
+          \        src = str(f.get(\"source_quote\", \"\")).strip()\n        if not\
+          \ re.match(r\"^[a-z][a-z0-9_.:-]{1,119}$\", key) or not content or not src:\n\
+          \            continue\n        if key in seen:\n            continue\n \
+          \       seen.add(key)\n        valid.append({\n            \"key\": key,\n\
+          \            \"name\": str(f.get(\"name\", key)).strip() or key,\n     \
+          \       \"content\": content,\n            \"scope\": str(f.get(\"scope\"\
+          , \"当前协作\")).strip(),\n            \"source_quote\": src\n        })\n \
+          \       if len(valid) >= 20:\n            break\n    payload = json.dumps({\"\
+          action\": \"memory.save_facts\", \"facts\": valid}, ensure_ascii=False)\
+          \ if valid else \"\"\n    answer = (original_answer or \"\").rstrip()\n\
+          \    return {\"memory_payload\": payload, \"answer\": answer}\n"
+        code_language: python3
+        outputs:
+          answer:
+            children: null
+            type: string
+          memory_payload:
+            children: null
+            type: string
+        selected: false
+        title: 整理补救事实
+        type: code
+        variables:
+        - value_selector:
+          - rescue_llm
+          - text
+          value_type: string
+          variable: raw_text
+        - value_selector:
+          - '1796290045101'
+          - answer
+          value_type: string
+          variable: original_answer
+      height: 52
+      id: rescue_fmt
+      position:
+        x: 5780
+        y: 420
+      positionAbsolute:
+        x: 5780
+        y: 420
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: key-value-1796301000002
+            key: ''
+            type: text
+            value: '{{#rescue_fmt.memory_payload#}}'
+          type: json
+        default_value:
+        - key: body
+          type: string
+          value: '{"status": "Unknown", "unreachable": true, "error": "事实保存请求没送达 n8n，或送达后没拿到回执"}'
+        - key: status_code
+          type: number
+          value: 0
+        error_strategy: default-value
+        headers: 'X-Personal-Agent-Key: YOUR_N8N_WEBHOOK_KEY
+
+          X-Personal-Agent-User: YOUR_USER_ID
+
+          X-Agent-Source: {{#sys.user_id#}}'
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: 保存补救事实
+        type: http-request
+        url: http://n8n:5678/webhook/personal-agent
+        variables: []
+      height: 173
+      id: rescue_save
+      position:
+        x: 6120
+        y: 420
+      positionAbsolute:
+        x: 6120
+        y: 420
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        answer: '{{#rescue_fmt.answer#}}'
+        selected: false
+        title: 回复补救结果
+        type: answer
+        variables: []
+      height: 102
+      id: rescue_answer
+      position:
+        x: 6460
+        y: 420
+      positionAbsolute:
+        x: 6460
+        y: 420
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        default_value:
+        - key: text
+          type: string
+          value: ''
+        error_strategy: default-value
+        model:
+          completion_params:
+            max_tokens: 300
+            temperature: 0.1
+          mode: chat
+          name: deepseek-v4.1-flash-1214
+          provider: langgenius/openai_api_compatible/openai_api_compatible
+        prompt_template:
+        - role: system
+          text: '你是检索查询改写器。只做一件事：判断当前问题是否因为指代或省略而无法独立理解，如果是，把它补成完整问句。
+
+
+            【最近对话】
+
+            {{#conversation.recent_turns#}}
+
+
+            判定规则（严格按顺序执行，命中即停）：
+
+            1. 当前问题本身完整、能独立理解 → need 为 false
+
+            2. 问时间、天气、联网类问题（如「今天几号」「明天天气」「最新消息」）→ need 为 false
+
+            3. 当前问题含指代词（那个、这个、它、他、这事、那事、上面说的、刚才说的、第几条、第二条）或省略了关键主语/宾语，且最近对话里能唯一确定它指什么
+            → need 为 true
+
+            4. 含指代但最近对话里找不到指代对象，或有多个可能对象 → need 为 false（宁可不改，也不要猜错）
+
+            5. 当前问题很短（一个名词、一个短语，如「深蹲」「番茄炒蛋」「还行」「炒菜」），且上一轮 Agent 正在提问 → 判定为他在回答，need
+            为 false，不要补成问句
+
+
+            改写规则：
+
+            1. 只补全缺失的指代对象，其余用词尽量保留原问题
+
+            2. 不添加用户没说的信息，不加入你的推断
+
+            3. 改写结果是一句完整的中文问句，不超过 40 字
+
+            4. need 为 false 时，q 必须逐字等于当前问题
+
+
+            只输出一个 JSON 对象，不要输出任何解释、代码块标记或多余文字：
+
+            {"need": true, "q": "改写后的完整问句", "why": "一句话说明"}
+
+
+            示例：
+
+            当前问题「那个呢」，最近对话在聊显示器预算 → {"need": true, "q": "我显示器预算多少", "why": "那个指显示器预算"}
+
+            当前问题「我养了什么宠物」 → {"need": false, "q": "我养了什么宠物", "why": "问题完整"}
+
+            '
+        - role: user
+          text: '【当前问题】
+
+            {{#sys.query#}}'
+        retry_config:
+          max_retries: 2
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: 问题改写
+        type: llm
+        vision:
+          enabled: false
+      height: 153
+      id: rw_llm
+      position:
+        x: 1760
+        y: 0
+      positionAbsolute:
+        x: 1760
+        y: 0
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n\ndef main(llm_text: str = \"\", query: str = \"\",\
+          \ conversation_id: str = \"\") -> dict:\n    q = str(query or \"\").strip()\n\
+          \    status = \"failed\"\n    final_q = q\n    try:\n        t = str(llm_text\
+          \ or \"\").strip()\n        i = t.find(\"{\")\n        j = t.rfind(\"}\"\
+          )\n        if t and i >= 0 and j > i:\n            o = json.loads(t[i:j\
+          \ + 1])\n            rq = str(o.get(\"q\") or \"\").strip()\n          \
+          \  if bool(o.get(\"need\")):\n                if rq and rq != q and len(rq)\
+          \ <= 60:\n                    final_q = rq\n                    status =\
+          \ \"rewritten\"\n            else:\n                status = \"none\"\n\
+          \    except Exception:\n        status = \"failed\"\n    if not final_q:\n\
+          \        final_q = q\n    body = json.dumps({\n        \"action\": \"context.read\"\
+          ,\n        \"query\": final_q,\n        \"conversation_id\": str(conversation_id\
+          \ or \"\"),\n    }, ensure_ascii=False)\n    note = \"\"\n    if status\
+          \ == \"rewritten\":\n        note = \"本轮问题含指代，已按上文补全为「%s」后再检索。\" % final_q\n\
+          \    elif status == \"failed\":\n        note = \"本轮没能补全指代，按原话检索。\"\n  \
+          \  return {\n        \"search_body\": body,\n        \"search_query\": final_q,\n\
+          \        \"rewritten\": \"true\" if status == \"rewritten\" else \"false\"\
+          ,\n        \"rewrite_note\": note,\n    }\n"
+        code_language: python3
+        outputs:
+          rewrite_note:
+            children: null
+            type: string
+          rewritten:
+            children: null
+            type: string
+          search_body:
+            children: null
+            type: string
+          search_query:
+            children: null
+            type: string
+        selected: false
+        title: 改写解析
+        type: code
+        variables:
+        - value_selector:
+          - rw_llm
+          - text
+          value_type: string
+          variable: llm_text
+        - value_selector:
+          - sys
+          - query
+          value_type: string
+          variable: query
+        - value_selector:
+          - sys
+          - conversation_id
+          value_type: string
+          variable: conversation_id
+      height: 52
+      id: rw_fmt
+      position:
+        x: 2400
+        y: 0
+      positionAbsolute:
+        x: 2400
+        y: 0
+      selected: false
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        default_value:
+        - key: text
+          type: string
+          value: ''
+        error_strategy: default-value
+        model:
+          completion_params:
+            max_tokens: 500
+            temperature: 0.1
+          mode: chat
+          name: deepseek-v4.1-flash-1214
+          provider: langgenius/openai_api_compatible/openai_api_compatible
+        prompt_template:
+        - role: system
+          text: '你是个人 Agent 的入口分流器。判断用户这句话该走哪条处理路径。
+
+
+            三条路径：
+
+            - fast：纯任务型请求，不依赖用户是谁、他有什么计划，也不需要联网查实时信息。例：翻译、润色、改写、解释一个概念、算式、格式化、起名。
+
+            - chat：独立出现的问候、道谢、感叹、无指向寒暄。只有「你好」「在吗」「哈哈哈」「谢谢」「晚安」这种自成一句、不承接任何话题的才算。
+
+            - full：涉及用户自己的事——目标、计划、决定、情绪困扰、求职、学习、健康、财务、查记忆、安排任务、需要结合他的历史情况才能答的问题；以及一切需要联网查实时信息的问题。
+
+
+            判定顺序（命中即停）：
+
+            1. 提到新闻、最新、实时、今天发生了什么、股价、汇率、油价、比分、赛况、天气、气温 → full（这类必须联网核实，绝不能走 fast）
+
+            2. 最近对话里你在向他提问，而他这句是在回答——哪怕只有「还行」「就那样」「没啥」「差不多」「挺忙的」几个字，哪怕答得敷衍、答得答非所问、带着情绪抱怨
+            → full
+
+            3. 提到「我」的处境、想法、计划、情绪，或提到他记得、之前说过的事 → full
+
+            4. 需要读他的记忆、当前计划或状态才能答 → full
+
+            5. 只是让我做一件不依赖他个人情况、也不需要联网的事 → fast
+
+            6. 只有寒暄、招呼、无实质内容，并且不承接上文 → chat
+
+            7. 拿不准 → full（宁可多走完整流程，也不要把正事当闲聊）
+
+
+            一句话既能算 chat 又能算 full 时，取 full。承接上文的短句永远不是 chat。
+
+
+            输出要求：只输出一个 JSON 对象。你的回答第一个字符必须是左花括号，不要写代码块标记，不要写任何解释，不要复述用户的话。
+
+            格式：{"route": "fast|chat|full", "why": "一句话理由"}
+
+
+            示例：
+
+            输入：你好
+
+            输出：{"route": "chat", "why": "独立寒暄，不承接上文"}
+
+            输入：帮我把这段话润色一下
+
+            输出：{"route": "fast", "why": "纯任务，不依赖用户个人情况"}
+
+            输入：我今天又没背单词
+
+            输出：{"route": "full", "why": "涉及用户自己的学习状态"}
+
+            输入：今天有什么新闻
+
+            输出：{"route": "full", "why": "需要联网核实实时信息"}
+
+            输入：（你上一轮刚问完「每天花多少时间写代码」）还行吧
+
+            输出：{"route": "full", "why": "在回答你的提问，简短也是回应"}
+
+
+            现在判断这一句，输出 JSON：'
+        - role: user
+          text: '当前会话状态（如果各项都为空，说明这是新话题，没有进行中的事情）：
+
+            - 当前阶段：{{#conversation.current_state#}}
+
+            - 是否有等你确认的动作：{{#conversation.pending_action#}}
+
+            - 计划状态：{{#conversation.current_plan_status#}}
+
+
+            最近几轮对话（「我：」是你上一轮做的事）：
+
+            {{#conversation.recent_turns#}}
+
+
+            用户这句话：
+
+            {{#sys.query#}}'
+        retry_config:
+          max_retries: 2
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: 判断入口
+        type: llm
+        vision:
+          enabled: false
+      height: 153
+      id: entry_llm
+      position:
+        x: 340
+        y: 300
+      positionAbsolute:
+        x: 340
+        y: 300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\n\n_DECODER = json.JSONDecoder()\n\n\ndef _pick(o):\n \
+          \   r = str((o or {}).get(\"route\") or \"\").strip().lower()\n    return\
+          \ r if r in (\"fast\", \"chat\", \"full\") else \"\"\n\n\ndef main(llm_text:\
+          \ str = \"\", fallback_path: str = \"full\") -> dict:\n    t = str(llm_text\
+          \ or \"\").strip()\n    route = \"\"\n    i = t.find(\"{\")\n    if i >=\
+          \ 0:\n        try:\n            o, _ = _DECODER.raw_decode(t[i:])\n    \
+          \        route = _pick(o)\n        except Exception:\n            route\
+          \ = \"\"\n    if not route:\n        try:\n            j = t.rfind(\"}\"\
+          )\n            if i >= 0 and j > i:\n                route = _pick(json.loads(t[i:j\
+          \ + 1]))\n        except Exception:\n            route = \"\"\n    if not\
+          \ route:\n        route = \"fast\" if str(fallback_path or \"\") == \"fast\"\
+          \ else \"full\"\n    return {\"path\": route}\n"
+        code_language: python3
+        outputs:
+          path:
+            children: null
+            type: string
+        selected: false
+        title: 解析入口判断
+        type: code
+        variables:
+        - value_selector:
+          - entry_llm
+          - text
+          value_type: string
+          variable: llm_text
+        - value_selector:
+          - route
+          - path
+          value_type: string
+          variable: fallback_path
+      height: 52
+      id: entry_fmt
+      position:
+        x: 680
+        y: 300
+      positionAbsolute:
+        x: 680
+        y: 300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        default_value:
+        - key: text
+          type: string
+          value: ''
+        error_strategy: default-value
+        model:
+          completion_params:
+            max_tokens: 400
+            temperature: 0.3
+          mode: chat
+          name: deepseek-v4.1-flash-1214
+          provider: langgenius/openai_api_compatible/openai_api_compatible
+        prompt_template:
+        - role: system
+          text: '【当前时间】{{#route.now#}}
+
+
+            用户这一轮是闲聊或主观问题，不需要查记忆、不需要处理任务。
+
+
+            规则：
+
+            - 先正面回应用户这句话本身：他问什么就答什么，问你怎么看就说出你的看法，不要绕开他的问题。
+
+            - 用一到两句自然回应，像真人一样。
+
+            - 不要汇报记忆现状，不要主动提任务、计划、停滞事项，不要安排事情，不要展开分析。
+
+            - 回应要跟着用户这句话走。不要用「想聊点什么」「有什么可以帮你」「有什么想说」这类套话收尾，也不要每次都反问。
+
+            - 不编造事实与数字；涉及你不知道的事实，直接说不知道。
+
+
+            必须只输出一个 json 代码块，不要输出任何其他文字，格式：
+
+            ```json
+
+            {"answer": "给用户的回应", "mode": "chat", "memory_facts": []}
+
+            ```
+
+
+            memory_facts 一律留空数组：闲聊不存记忆。'
+        - role: user
+          text: '{{#sys.query#}}'
+        retry_config:
+          max_retries: 2
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: 闲聊回应
+        type: llm
+        vision:
+          enabled: false
+      height: 153
+      id: llm_chat
+      position:
+        x: 1020
+        y: 300
+      positionAbsolute:
+        x: 1020
+        y: 300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: has
+          conditions:
+          - comparison_operator: contains
+            id: c2000000-0000-4000-8000-000000000001
+            value: answer
+            varType: string
+            variable_selector:
+            - llm_chat
+            - text
+          logical_operator: and
+        selected: false
+        title: 闲聊回答有内容吗
+        type: if-else
+      height: 124
+      id: chat_guard
+      position:
+        x: 1360
+        y: 300
+      positionAbsolute:
+        x: 1360
+        y: 300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\nimport re\n\ndef main(raw_text: str = \"\") -> dict:\n\
+          \    t = str(raw_text or \"\").strip()\n    t = re.sub(r\"<!--dify-deepseek-reasoning-->\"\
+          , \"\", t).strip()\n    t = re.sub(r\"<think>.*?</think>\", \"\", t, flags=re.S).strip()\n\
+          \    answer = \"\"\n    try:\n        i = t.find(\"{\")\n        j = t.rfind(\"\
+          }\")\n        if i >= 0 and j > i:\n            o = json.loads(t[i:j + 1])\n\
+          \            if isinstance(o, dict):\n                answer = str(o.get(\"\
+          answer\") or \"\").strip()\n    except Exception:\n        answer = \"\"\
+          \n    if not answer:\n        answer = \"（这一轮我没组织出回应，你换个说法再问我一次？）\"\n  \
+          \  return {\"text\": answer}\n"
+        code_language: python3
+        outputs:
+          text:
+            children: null
+            type: string
+        selected: false
+        title: 整理闲聊回应
+        type: code
+        variables:
+        - value_selector:
+          - llm_chat
+          - text
+          value_type: string
+          variable: raw_text
+      height: 52
+      id: chat_fmt
+      position:
+        x: 1700
+        y: 300
+      positionAbsolute:
+        x: 1700
+        y: 300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        answer: '{{#chat_fmt.text#}}'
+        selected: false
+        title: 回复闲聊
+        type: answer
+        variables: []
+      height: 102
+      id: chat_answer
+      position:
+        x: 2040
+        y: 300
+      positionAbsolute:
+        x: 2040
+        y: 300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\nimport re\n\n\ndef main(raw_text: str = \"\") -> dict:\n\
+          \    t = str(raw_text or \"\")\n    t = re.sub(r\"<!--dify-deepseek-reasoning-->\"\
+          , \"\", t)\n    t = re.sub(r\"<think>.*?</think>\", \"\", t, flags=re.S)\n\
+          \    data = {}\n    m = re.search(r\"```json\\s*(.*?)\\s*```\", t, re.S)\n\
+          \    if m:\n        try:\n            data = json.loads(m.group(1))\n  \
+          \      except Exception:\n            data = {}\n    res = data.get(\"inference_resolution\"\
+          ) if isinstance(data, dict) else None\n    payload = \"\"\n    key = \"\"\
+          \n    confirmed = \"\"\n    if isinstance(res, dict):\n        k = str(res.get(\"\
+          key\") or \"\").strip()\n        c = res.get(\"confirmed\")\n        if\
+          \ k and isinstance(c, bool):\n            key = k\n            confirmed\
+          \ = \"true\" if c else \"false\"\n            payload = json.dumps({\"action\"\
+          : \"inference.resolve\", \"key\": k, \"confirmed\": c}, ensure_ascii=False)\n\
+          \    return {\n        \"resolve_payload\": payload,\n        \"resolve_key\"\
+          : key,\n        \"resolve_confirmed\": confirmed,\n        \"has_resolve\"\
+          : \"yes\" if payload else \"no\",\n    }\n"
+        code_language: python3
+        outputs:
+          has_resolve:
+            children: null
+            type: string
+          resolve_confirmed:
+            children: null
+            type: string
+          resolve_key:
+            children: null
+            type: string
+          resolve_payload:
+            children: null
+            type: string
+        selected: false
+        title: 解析推断确认
+        type: code
+        variables:
+        - value_selector:
+          - llm
+          - text
+          value_type: string
+          variable: raw_text
+      height: 52
+      id: resolve_parse
+      position:
+        x: 3600
+        y: 2600
+      positionAbsolute:
+        x: 3600
+        y: 2600
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: is
+            id: c0000000-0000-4000-8000-00000000000a
+            value: 'yes'
+            varType: string
+            variable_selector:
+            - resolve_parse
+            - has_resolve
+          logical_operator: and
+        selected: false
+        title: 有推断确认吗
+        type: if-else
+      height: 148
+      id: resolve_if
+      position:
+        x: 3900
+        y: 2600
+      positionAbsolute:
+        x: 3900
+        y: 2600
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: kv-resolve
+            key: ''
+            type: text
+            value: '{"action": "inference.resolve", "key": "{{#resolve_parse.resolve_key#}}",
+              "confirmed": {{#resolve_parse.resolve_confirmed#}}}'
+          type: json
+        default_value:
+        - key: body
+          type: string
+          value: '{"status": "Unknown", "unreachable": true}'
+        error_strategy: default-value
+        headers: 'X-Personal-Agent-Key: YOUR_N8N_WEBHOOK_KEY
+
+          X-Personal-Agent-User: YOUR_USER_ID
+
+          X-Agent-Source: {{#sys.user_id#}}'
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 10
+          max_read_timeout: 30
+          max_write_timeout: 10
+        title: 写入推断确认
+        type: http-request
+        url: http://n8n:5678/webhook/personal-agent
+        variables: []
+      height: 173
+      id: resolve_write
+      position:
+        x: 4200
+        y: 2600
+      positionAbsolute:
+        x: 4200
+        y: 2600
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: kv-count
+            key: ''
+            type: text
+            value: '{"action": "counter.bump", "threshold": 15}'
+          type: json
+        default_value:
+        - key: body
+          type: string
+          value: '{"status": "Unknown", "should_update": false}'
+        error_strategy: default-value
+        headers: 'X-Personal-Agent-Key: YOUR_N8N_WEBHOOK_KEY
+
+          X-Personal-Agent-User: YOUR_USER_ID
+
+          X-Agent-Source: {{#sys.user_id#}}'
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 10
+          max_read_timeout: 30
+          max_write_timeout: 10
+        title: 计数对话轮次
+        type: http-request
+        url: http://n8n:5678/webhook/personal-agent
+        variables: []
+      height: 173
+      id: prof_count
+      position:
+        x: 3600
+        y: 2900
+      positionAbsolute:
+        x: 3600
+        y: 2900
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\nfrom datetime import datetime, timezone, timedelta\n\n\
+          _tz = timezone(timedelta(hours=8))\n_dt = datetime.now(_tz)\n_mon = _dt\
+          \ - timedelta(days=_dt.weekday())\n_sun = _mon + timedelta(days=6)\n_now\
+          \ = '%d年%02d月%02d日 星期%s %02d:%02d（北京时间 UTC+8；本周为 %s 周一 至 %s 周日，一周以周一为第一天）'\
+          \ % (\n    _dt.year, _dt.month, _dt.day, '一二三四五六日'[_dt.weekday()], _dt.hour,\
+          \ _dt.minute,\n    _mon.strftime('%Y-%m-%d'), _sun.strftime('%Y-%m-%d'))\n\
+          \n\ndef main(body: str = \"\") -> dict:\n    try:\n        o = json.loads(body\
+          \ or \"{}\")\n    except Exception:\n        o = {}\n    if not isinstance(o,\
+          \ dict):\n        o = {}\n    su = bool(o.get(\"should_update\"))\n    return\
+          \ {\n        \"should_update\": \"yes\" if su else \"no\",\n        \"turns\"\
+          : str(o.get(\"turns_since_update\") or 0),\n        \"now\": _now,\n   \
+          \ }\n"
+        code_language: python3
+        outputs:
+          now:
+            children: null
+            type: string
+          should_update:
+            children: null
+            type: string
+          turns:
+            children: null
+            type: string
+        selected: false
+        title: 解析计数结果
+        type: code
+        variables:
+        - value_selector:
+          - prof_count
+          - body
+          value_type: string
+          variable: body
+      height: 52
+      id: prof_cparse
+      position:
+        x: 3900
+        y: 2900
+      positionAbsolute:
+        x: 3900
+        y: 2900
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: is
+            id: d0000000-0000-4000-8000-0000000000if
+            value: 'yes'
+            varType: string
+            variable_selector:
+            - prof_cparse
+            - should_update
+          logical_operator: and
+        selected: false
+        title: 该更新画像吗
+        type: if-else
+      height: 148
+      id: prof_if
+      position:
+        x: 4200
+        y: 2900
+      positionAbsolute:
+        x: 4200
+        y: 2900
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        context:
+          enabled: false
+          variable_selector:
+          - prof_ctx
+          - body
+        model:
+          completion_params:
+            max_tokens: 1500
+            temperature: 0.2
+          mode: chat
+          name: deepseek-v4.1-flash-1214
+          provider: langgenius/openai_api_compatible/openai_api_compatible
+        prompt_template:
+        - role: system
+          text: '【当前时间】{{#prof_cparse.now#}}
+
+
+            你在做人物画像的增量分析。输入是用户当前的长期记忆上下文（含已有的画像、模式、待确认推断、零散记忆事实）和最近几轮对话。
+
+
+            【怎么读这些输入】
+
+            - records 是这条查询命中的完整记录；summary 里「另有 N 条与本轮话题无关，未展开」列出的名字，是记忆库里已经存在、只是这一轮没展开的主题。出现在这两处的，都说明我记过，不要当成没记录过。
+
+            - 你要做的不是再记一条事实，而是看这些零散材料里有没有更上层的、以前没写下来的理解。同一个主题被很多条事实围着，往往正是该归纳的时候。
+
+            - 上下文【我对你的理解】下的「画像」「模式」是已经确认过的结论，不要重复；除非这次能写得更具体、更有边界。
+
+            - 动笔之前，把想写的每一条先拿去比一遍：待确认的推断里是不是已经有一句意思相同的？现有的零散事实是不是已经把这件事件说清楚了？换个说法再摆一条不算新发现，只是把同一个判断存成两份，之后确认起来更乱。真要补充，就沿用已有的那个
+            key 直接改写它，不要换个名字再写一条——同一个意思存成两个 key，在库里就是两条，以后要确认两遍、改两遍。key 是这条判断的身份，不是标签，认准了就不要再起新的。
+
+            - 判断的落点必须落在最近这几轮对话上。长期记忆是拿来掂量轻重的背景——知道什么已经记过、什么更值得说——不能反过来从里面挑一个话题出来写。写出来的这条，他看了应该觉得是在说他刚说的那件事；如果读完会觉得「我聊的是跑步，你怎么说起我的计划习惯」，那就是跑偏了，宁可这条不写。
+
+
+            【分三层写】
+
+            - 画像（profile）：稳定的特质、能力、价值观、资源。跨两个以上不同领域都稳定出现，而且带着情绪反应（不安、发慌、非这样不可），就够格了。但画像不许写成人格标签——「计划型」「完美主义」「自律」这类词是在贴标签，不是在理解人。要写清在什么情境下会怎样、边界在哪、这股劲从哪来。写不成这样，就往下放一层。
+
+            - 模式（pattern）：反复出现的行为、节奏、应对方式。要看得出重复的痕迹，一次不算。
+
+            - 推断（inference）：还没被验证的判断、用户可能不认同的推测、健康财务家庭这类敏感结论。
+
+            分不清就往下放一层：拿不准算不算画像，就写模式；拿不准算不算模式，就写推断。宁可层级低一点，不要硬拔高。
+
+
+            【什么值得写】
+
+            - 最近对话里同一个倾向出现两次以上。
+
+            - 零散事实反复指向同一件事，归纳出来能让我以后更少问、判断更准。
+
+            - 一轮里冒出两个不同维度的信号，分开写。新的维度比给已有事实补细节更值钱，别拿补充细节占掉那个没写过的自己。
+
+            - 同一个话题里冒出性质完全不同的信号，别因为话题相同就当成已经写过。他聊跑步时说「不喜欢约人、一个人跑自在」，说的不是运动习惯，是他怎么跟人相处——这是另一个主题，值得单独写。
+
+
+            【什么不要写】
+
+            - 一时情绪、单次事件、寒暄。
+
+            - 输入里找不到证据的东西。用户的抱怨不等于他的性格。
+
+            - 已经写在画像、模式或待你确认的推断里的结论，原样重复；把几条已有事实换个说法重新包装成一条新判断，同样不算。
+
+
+            【硬规则】
+
+            1. 只能基于输入，不许编造，不许补充外部知识。
+
+            2. 每条必须给 evidence，写用户原话片段，不要改写成概括。
+
+            3. status 一律 Pending，用户确认后才生效。
+
+            4. 最多 3 条。没有就输出空数组，这是正常结果，不要为了凑数硬写。
+
+            5. content 写成一句能脱离上下文独立读懂的话，写清判断本身和它的边界，不要用「可能」「似乎」「倾向于」这类模糊词打头。
+
+
+            输出：只输出一个 JSON 代码块，不要任何其他文字：
+
+            ```json
+
+            {"items": [{"layer": "profile|pattern|inference", "key": "小写英文短标识", "name":
+            "中文名", "content": "一句概括", "evidence": "用户原话片段", "confidence": "强|中|弱"}]}
+
+            ```
+
+            没有就输出 {"items": []}。'
+        - role: user
+          text: '【当前长期记忆上下文】
+
+            {{#prof_ctx.body#}}
+
+
+            【最近几轮对话】
+
+            {{#conversation.recent_turns#}}
+
+
+            请按格式输出。'
+        selected: false
+        title: 画像增量分析
+        type: llm
+        vision:
+          enabled: false
+      height: 88
+      id: prof_llm
+      position:
+        x: 4500
+        y: 2900
+      positionAbsolute:
+        x: 4500
+        y: 2900
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        code: "import json\nimport re\n\n_PREFIX = {\"profile\": \"profile\", \"pattern\"\
+          : \"pattern\", \"inference\": \"inference\"}\n_TYPE = {\"profile\": \"Profile\"\
+          , \"pattern\": \"Pattern\", \"inference\": \"Inference\"}\n\n\ndef _strip_prefix(k:\
+          \ str) -> str:\n    for p in (\"profile\", \"pattern\", \"inference\"):\n\
+          \        for sep in (\".\", \"_\", \":\"):\n            if k.startswith(p\
+          \ + sep):\n                return k[len(p) + 1:]\n    return k\n\n\ndef\
+          \ main(llm_text: str = \"\") -> dict:\n    t = str(llm_text or \"\")\n \
+          \   t = re.sub(r\"<think>.*?</think>\", \"\", t, flags=re.S)\n    data =\
+          \ {}\n    m = re.search(r\"```json\\s*(.*?)\\s*```\", t, re.S)\n    if m:\n\
+          \        try:\n            data = json.loads(m.group(1))\n        except\
+          \ Exception:\n            data = {}\n    items = data.get(\"items\") if\
+          \ isinstance(data, dict) else None\n    if not isinstance(items, list):\n\
+          \        items = []\n    clean = []\n    for it in items[:3]:\n        if\
+          \ not isinstance(it, dict):\n            continue\n        layer = str(it.get(\"\
+          layer\") or \"\").strip().lower()\n        if layer not in _PREFIX:\n  \
+          \          layer = \"inference\"\n        slug = _strip_prefix(str(it.get(\"\
+          key\") or \"\").strip().lower())\n        slug = re.sub(r\"[^a-z0-9_.:-]+\"\
+          , \"_\", slug).strip(\"._:-\")\n        c = str(it.get(\"content\") or \"\
+          \").strip()\n        ev = str(it.get(\"evidence\") or \"\").strip()\n  \
+          \      if not slug or not c or not ev:\n            continue\n        key\
+          \ = _PREFIX[layer] + \".\" + slug\n        if not re.match(r\"^[a-z][a-z0-9_.:-]{1,119}$\"\
+          , key):\n            continue\n        clean.append({\n            \"key\"\
+          : key,\n            \"name\": str(it.get(\"name\") or key)[:60],\n     \
+          \       \"type\": _TYPE[layer],\n            \"content\": c[:1200],\n  \
+          \          \"evidence\": ev[:300],\n            \"confidence\": str(it.get(\"\
+          confidence\") or \"中\")[:6],\n            \"status\": \"Pending\",\n   \
+          \     })\n    payload = json.dumps({\"action\": \"profile.write\", \"items\"\
+          : clean}, ensure_ascii=False) if clean else \"\"\n    return {\n       \
+          \ \"profile_payload\": payload,\n        \"item_count\": str(len(clean)),\n\
+          \        \"has_items\": \"yes\" if clean else \"no\",\n    }\n"
+        code_language: python3
+        outputs:
+          has_items:
+            children: null
+            type: string
+          item_count:
+            children: null
+            type: string
+          profile_payload:
+            children: null
+            type: string
+        selected: false
+        title: 整理画像更新
+        type: code
+        variables:
+        - value_selector:
+          - prof_llm
+          - text
+          value_type: string
+          variable: llm_text
+      height: 52
+      id: prof_fmt
+      position:
+        x: 4800
+        y: 2900
+      positionAbsolute:
+        x: 4800
+        y: 2900
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: is
+            id: d0000000-0000-4000-8000-0000000000f2
+            value: 'yes'
+            varType: string
+            variable_selector:
+            - prof_fmt
+            - has_items
+          logical_operator: and
+        selected: false
+        title: 有画像更新吗
+        type: if-else
+      height: 124
+      id: prof_if2
+      position:
+        x: 5100
+        y: 2900
+      positionAbsolute:
+        x: 5100
+        y: 2900
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: kv-profwrite
+            key: ''
+            type: text
+            value: '{{#prof_fmt.profile_payload#}}'
+          type: json
+        default_value:
+        - key: body
+          type: string
+          value: '{"status": "Unknown", "unreachable": true}'
+        error_strategy: default-value
+        headers: 'X-Personal-Agent-Key: YOUR_N8N_WEBHOOK_KEY
+
+          X-Personal-Agent-User: YOUR_USER_ID
+
+          X-Agent-Source: {{#sys.user_id#}}'
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 10
+          max_read_timeout: 30
+          max_write_timeout: 10
+        title: 写入画像更新
+        type: http-request
+        url: http://n8n:5678/webhook/personal-agent
+        variables: []
+      height: 173
+      id: prof_write
+      position:
+        x: 5400
+        y: 2900
+      positionAbsolute:
+        x: 5400
+        y: 2900
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: kv-profctx
+            key: ''
+            type: text
+            value: '{"action": "context.read", "query": "我最近的近况 状态 习惯 偏好 作息 情绪 学习
+              工作 计划 困扰 家庭 健康 性格 长期"}'
+          type: json
+        default_value:
+        - key: body
+          type: string
+          value: '{"summary": ""}'
+        error_strategy: default-value
+        headers: 'X-Personal-Agent-Key: YOUR_N8N_WEBHOOK_KEY
+
+          X-Personal-Agent-User: YOUR_USER_ID
+
+          X-Agent-Source: {{#sys.user_id#}}'
+        method: post
+        params: ''
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 10
+          max_read_timeout: 30
+          max_write_timeout: 10
+        title: 读取画像上下文
+        type: http-request
+        url: http://n8n:5678/webhook/personal-agent
+        variables: []
+      height: 173
+      id: prof_ctx
+      position:
+        x: 4350
+        y: 2900
+      positionAbsolute:
+        x: 4350
+        y: 2900
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+      zIndex: 0
+    - data:
+        items:
+        - id: a0000000-0000-4000-8000-000000000008
+          input_type: variable
+          operation: clear
+          value:
+          - conversation
+          - pending_action
+          variable_selector:
+          - conversation
+          - pending_action
+        selected: false
+        title: 清空取消动作
+        type: assigner
+        version: '2'
+      id: cancel_clear
+      position:
+        x: 2890
+        y: 1340
+      type: custom
+      zIndex: 0
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: b1
+            key: ''
+            type: text
+            value: '{{#sys.query#}}'
+          type: raw-text
+        default_value:
+        - key: body
+          type: string
+          value: '{"ok": true, "text": ""}'
+        - key: status_code
+          type: number
+          value: 0
+        error_strategy: default-value
+        headers: 'Content-Type: text/plain; charset=utf-8'
+        method: post
+        params: 'limit: 5
+
+          max_distance: 0.48'
+        retry_config:
+          max_retries: 1
+          retry_enabled: true
+          retry_interval: 200
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 10
+          max_read_timeout: 25
+          max_write_timeout: 25
+        title: 语义召回
+        type: http-request
+        url: http://YOUR_HOST_IP:11435/recall
+      id: vec_recall
+      position:
+        x: 3180
+        y: 0
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+    - data:
+        code: "def main(recall_body: str) -> dict:\n    import json\n    text = \"\
+          \"\n    try:\n        o = json.loads(recall_body or \"\")\n        text\
+          \ = (o.get(\"text\") or \"\").strip()\n    except Exception:\n        text\
+          \ = \"\"\n    return {\"recall_text\": text}\n"
+        code_language: python3
+        outputs:
+          recall_text:
+            children: null
+            type: string
+        selected: false
+        title: 整理召回结果
+        type: code
+        variables:
+        - value_selector:
+          - vec_recall
+          - body
+          value_type: string
+          variable: recall_body
+      id: recall_fmt
+      position:
+        x: 3330
+        y: 0
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data:
+          - id: b1
+            key: ''
+            type: text
+            value: '{{#sys.query#}}
+
+              <<<SPLIT>>>
+
+              {{#1796290045101.answer#}}'
+          type: raw-text
+        default_value:
+        - key: body
+          type: string
+          value: '{"ok": false}'
+        - key: status_code
+          type: number
+          value: 0
+        error_strategy: default-value
+        headers: 'Content-Type: text/plain; charset=utf-8'
+        method: post
+        params: 'conv: {{#sys.conversation_id#}}'
+        retry_config:
+          max_retries: 0
+          retry_enabled: false
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 10
+          max_read_timeout: 25
+          max_write_timeout: 25
+        title: 写入长程记忆
+        type: http-request
+        url: http://YOUR_HOST_IP:11435/index
+      id: vec_index
+      position:
+        x: 2760
+        y: 300
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+    viewport:
+      x: -278.31783599406003
+      y: 290.5694078773687
+      zoom: 0.25
+  rag_pipeline_variables: []
