@@ -617,18 +617,6 @@ workflow:
     - data:
         isInIteration: false
         isInLoop: false
-        sourceType: llm
-        targetType: custom
-      id: e-llm_fast-guard
-      source: llm_fast
-      sourceHandle: source
-      target: fast_guard
-      targetHandle: target
-      type: custom
-      zIndex: 0
-    - data:
-        isInIteration: false
-        isInLoop: false
         sourceType: custom
         targetType: code
       id: e-guard-parse
@@ -646,7 +634,7 @@ workflow:
       id: e-guard-full
       source: fast_guard
       sourceHandle: 'false'
-      target: '1796400000001'
+      target: web_intent
       targetHandle: target
       type: custom
       zIndex: 0
@@ -811,18 +799,6 @@ workflow:
         isInLoop: false
         sourceType: custom
         targetType: custom
-      id: e-llm_chat-chat_guard
-      source: llm_chat
-      sourceHandle: source
-      target: chat_guard
-      targetHandle: target
-      type: custom
-      zIndex: 0
-    - data:
-        isInIteration: false
-        isInLoop: false
-        sourceType: custom
-        targetType: custom
       id: e-chat_guard-chat_fmt
       source: chat_guard
       sourceHandle: has
@@ -834,11 +810,11 @@ workflow:
         isInIteration: false
         isInLoop: false
         sourceType: custom
-        targetType: custom
+        targetType: code
       id: e-chat_guard-full
       source: chat_guard
       sourceHandle: 'false'
-      target: '1796400000001'
+      target: web_intent
       targetHandle: target
       type: custom
       zIndex: 0
@@ -1079,6 +1055,54 @@ workflow:
       source: '1796400000001'
       sourceHandle: source
       target: rw_fmt
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: e-llm_fast-fast_check
+      source: llm_fast
+      sourceHandle: source
+      target: fast_check
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: custom
+      id: e-fast_check-fast_guard
+      source: fast_check
+      sourceHandle: source
+      target: fast_guard
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: e-llm_chat-chat_check
+      source: llm_chat
+      sourceHandle: source
+      target: chat_check
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: custom
+      id: e-chat_check-chat_guard
+      source: chat_check
+      sourceHandle: source
+      target: chat_guard
       targetHandle: target
       type: custom
       zIndex: 0
@@ -2892,6 +2916,13 @@ workflow:
           text: '【当前时间】{{#route.now#}}
 
 
+            【最近几轮对话】
+
+            {{#conversation.recent_turns#}}
+
+            （空就是新会话。不为空时先看清这句话是不是接着上面的话题说的。）
+
+
             你是用户的个人助理。这一轮只做快速回答，不要展开分析，不要提计划。
 
 
@@ -2901,8 +2932,11 @@ workflow:
 
             - 不编造事实与数字，不确定就直说不确定。
 
-            - 回答之后另起一段，放一个 json 代码块，程序要解析它，除此之外不要再输出别的文字。这个 JSON 对象包含三个字段：answer 写给用户的回答；mode
-            固定写 fast；memory_facts 是数组，只在这轮用户说出明确的客观事实时才填，最多一条，没有就空数组。
+            - 如果这句话其实是接着上文聊、需要用户的历史或计划才能答好，或者你需要联网查实时信息，或者你没有把握独立答好，就不要硬答：把 need_full
+            写成 true，程序会改走完整流程。能独立处理好的短任务 need_full 写 false。
+
+            - 回答之后另起一段，放一个 json 代码块，程序要解析它，除此之外不要再输出别的文字。这个 JSON 对象包含四个字段：answer 写给用户的回答；mode
+            固定写 fast；need_full 写 true 或 false；memory_facts 是数组，只在这轮用户说出明确的客观事实时才填，最多一条，没有就空数组。
 
 
             memory_facts 里每一条包含这几个字段：key 用小写英文点分命名；name 是简短名称；content 写客观事实；scope
@@ -3704,13 +3738,13 @@ workflow:
         cases:
         - case_id: has
           conditions:
-          - comparison_operator: contains
+          - comparison_operator: is
             id: b2000000-0000-4000-8000-000000000001
-            value: answer
+            value: 'yes'
             varType: string
             variable_selector:
-            - llm_fast
-            - text
+            - fast_check
+            - ok
           logical_operator: and
         selected: false
         title: 快速回答有内容吗
@@ -4127,9 +4161,10 @@ workflow:
 
             先看这轮走哪条处理路径：
 
-            - fast：纯任务型请求，不依赖用户是谁、他有什么计划，也不需要联网查实时信息。
+            - fast：纯任务型请求，不依赖用户是谁、他有什么计划，也不需要联网查实时信息；需要结合上文或用户情况才能做好的事，不算 fast。
 
-            - chat：独立出现的问候、道谢、感叹或无指向寒暄。只有自成一句、不承接任何话题的才算。
+            - chat：独立出现的问候、道谢、感叹或无指向寒暄。只有自成一句、不承接任何话题的才算；只要这句话在接上文、回应你上一轮说的话，或者正在聊的话题还没结束，哪怕内容是「谢谢」「好的」「嗯」，也按
+            full 处理，不算 chat。
 
             - full：涉及用户自己的事——他的目标、计划、决定、状态、情绪，或需要查记忆、结合他的历史才能答的问题；以及一切需要联网查实时信息的问题。
 
@@ -4341,7 +4376,14 @@ workflow:
           text: '【当前时间】{{#route.now#}}
 
 
-            用户这一轮是闲聊或主观问题，不需要查记忆、不需要处理任务。
+            【最近几轮对话】
+
+            {{#conversation.recent_turns#}}
+
+            （空就是新会话。不为空时先看清这句话是不是接着上面的话题说的。）
+
+
+            用户这一轮按闲聊处理，不需要查记忆、不需要处理任务。
 
 
             规则：
@@ -4356,8 +4398,11 @@ workflow:
 
             - 不编造事实与数字；涉及你不知道的事实，直接说不知道。
 
-            - 回应之后另起一段，放一个 json 代码块，程序要解析它，除此之外不要再输出别的文字。这个 JSON 对象包含三个字段：answer 写给用户的回应；mode
-            固定写 chat；memory_facts 固定是空数组（闲聊不存记忆）。'
+            - 如果这句话其实是在接上文、回应上一轮内容，或者你需要结合聊过的内容才能自然接住，就说明它不该按闲聊处理：把 need_full 写成 true，程序会改走完整流程。只有完全不依赖上文的独立寒暄，need_full
+            才写 false。
+
+            - 回应之后另起一段，放一个 json 代码块，程序要解析它，除此之外不要再输出别的文字。这个 JSON 对象包含四个字段：answer 写给用户的回应；mode
+            固定写 chat；need_full 写 true 或 false；memory_facts 固定是空数组（闲聊不存记忆）。'
         - role: user
           text: '{{#sys.query#}}'
         retry_config:
@@ -4387,13 +4432,13 @@ workflow:
         cases:
         - case_id: has
           conditions:
-          - comparison_operator: contains
+          - comparison_operator: is
             id: c2000000-0000-4000-8000-000000000001
-            value: answer
+            value: 'yes'
             varType: string
             variable_selector:
-            - llm_chat
-            - text
+            - chat_check
+            - ok
           logical_operator: and
         selected: false
         title: 闲聊回答有内容吗
@@ -5174,6 +5219,78 @@ workflow:
       id: vec_index
       position:
         x: 2760
+        y: 300
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+    - data:
+        code: "import json\nimport re\n\n\ndef main(raw_text: str = \"\") -> dict:\n\
+          \    t = str(raw_text or \"\")\n    t = re.sub(r\"<!--dify-deepseek-reasoning-->\"\
+          , \"\", t)\n    t = re.sub(r\"<think>.*?</think>\", \"\", t, flags=re.S).strip()\n\
+          \    o = {}\n    i = t.find(\"{\")\n    j = t.rfind(\"}\")\n    if i >=\
+          \ 0 and j > i:\n        try:\n            o = json.loads(t[i:j + 1])\n \
+          \       except Exception:\n            o = {}\n    if not isinstance(o,\
+          \ dict):\n        o = {}\n    ans = str(o.get(\"answer\") or \"\").strip()\n\
+          \    nf = o.get(\"need_full\")\n    nf_true = nf is True or str(nf).strip().lower()\
+          \ in (\"true\", \"1\", \"yes\")\n    ok = bool(ans) and not nf_true\n  \
+          \  return {\"ok\": \"yes\" if ok else \"no\", \"need_full\": \"true\" if\
+          \ nf_true else \"false\"}\n"
+        code_language: python3
+        outputs:
+          need_full:
+            children: null
+            type: string
+          ok:
+            children: null
+            type: string
+        selected: false
+        title: 快速回答可用吗
+        type: code
+        variables:
+        - value_selector:
+          - llm_fast
+          - text
+          value_type: string
+          variable: raw_text
+      id: fast_check
+      position:
+        x: 3880
+        y: -1080
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+    - data:
+        code: "import json\nimport re\n\n\ndef main(raw_text: str = \"\") -> dict:\n\
+          \    t = str(raw_text or \"\")\n    t = re.sub(r\"<!--dify-deepseek-reasoning-->\"\
+          , \"\", t)\n    t = re.sub(r\"<think>.*?</think>\", \"\", t, flags=re.S).strip()\n\
+          \    o = {}\n    i = t.find(\"{\")\n    j = t.rfind(\"}\")\n    if i >=\
+          \ 0 and j > i:\n        try:\n            o = json.loads(t[i:j + 1])\n \
+          \       except Exception:\n            o = {}\n    if not isinstance(o,\
+          \ dict):\n        o = {}\n    ans = str(o.get(\"answer\") or \"\").strip()\n\
+          \    nf = o.get(\"need_full\")\n    nf_true = nf is True or str(nf).strip().lower()\
+          \ in (\"true\", \"1\", \"yes\")\n    ok = bool(ans) and not nf_true\n  \
+          \  return {\"ok\": \"yes\" if ok else \"no\", \"need_full\": \"true\" if\
+          \ nf_true else \"false\"}\n"
+        code_language: python3
+        outputs:
+          need_full:
+            children: null
+            type: string
+          ok:
+            children: null
+            type: string
+        selected: false
+        title: 闲聊回答可用吗
+        type: code
+        variables:
+        - value_selector:
+          - llm_chat
+          - text
+          value_type: string
+          variable: raw_text
+      id: chat_check
+      position:
+        x: 1190
         y: 300
       sourcePosition: right
       targetPosition: left
