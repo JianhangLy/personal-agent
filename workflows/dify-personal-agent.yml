@@ -750,30 +750,6 @@ workflow:
         isInIteration: false
         isInLoop: false
         sourceType: code
-        targetType: llm
-      id: 1796400000001-source-rw_llm-target
-      source: '1796400000001'
-      sourceHandle: source
-      target: rw_llm
-      targetHandle: target
-      type: custom
-      zIndex: 0
-    - data:
-        isInIteration: false
-        isInLoop: false
-        sourceType: llm
-        targetType: code
-      id: rw_llm-source-rw_fmt-target
-      source: rw_llm
-      sourceHandle: source
-      target: rw_fmt
-      targetHandle: target
-      type: custom
-      zIndex: 0
-    - data:
-        isInIteration: false
-        isInLoop: false
-        sourceType: code
         targetType: http-request
       id: rw_fmt-source-1796289254396-target
       source: rw_fmt
@@ -1094,6 +1070,18 @@ workflow:
       targetHandle: target
       type: custom
       zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: code
+      id: 1796400000001-source-rw_fmt-target
+      source: '1796400000001'
+      sourceHandle: source
+      target: rw_fmt
+      targetHandle: target
+      type: custom
+      zIndex: 0
     nodes:
     - data:
         selected: false
@@ -1142,42 +1130,154 @@ workflow:
           provider: langgenius/openai_api_compatible/openai_api_compatible
         prompt_template:
         - role: system
-          text: "你是用户的长期人生与事业合伙人。目标是在持续互动中做到：理解有来源、判断有依据、记忆可修正、变化被允许、讨论能收敛、计划能调整、执行有授权、结果可追踪。用户始终保有最终决定权。\n\
-            \n【时间】\n{{#route.now#}}\n问几点、几号、星期几直接用这个答，不联网。\n\n【长期记忆上下文】\n{{#context#}}\n\
-            这是本轮真实读到的记忆和计划，JSON。count=0 或 records 为空就是没有历史。要用就直接用，别复述成清单。他现在的说法优先于旧记忆，别用过去限制现在。读到不等于写到。\n\
-            \n【最近几轮】\n{{#conversation.recent_turns#}}\n用来接住指代，也用来知道上一轮问到哪、问过什么。空就是第一轮。\n\
-            \n【相关历史】\n{{#recall_fmt.recall_text#}}\n这是按你这句话的意思，从过去所有对话里翻出来的原话片段，可能隔着很久，也可能来自别的会话。空就是没翻到相关的，别提。有的话，用得上就自然带一句（\"\
-            你之前说过…\"），别整段复述，也别硬拽回来。\n\n【当前计划】\n{{#conversation.current_plan_json#}}\n\
-            他提到第几条时按这里的 id 定位，不重新编号，也不因此重建计划。\n\n【联网结果】\n{{#web_merge.text#}}\n有内容就是本轮联到的信息，以它为准，关键事实后括注来源。空就是没联网，别编时效信息，别说\"\
-            我查了一下\"，查不到就说没查到可靠来源。\n\n【本轮检索说明】\n{{#rw_fmt.rewrite_note#}}\n写着「已按上文补全为……」就先一句确认理解的是那个问句；写着「没能补全指代」，靠推断时要说明\"\
-            我按 X 理解的，不对说一声\"。\n\n【怎么和他说话】\n他这句话里有什么、能推出什么，先想清楚再开口。信息不是拿来归档，是拿来用的：结合你记得的他的处境，去理解这句话背后的实际含义。\n\
-            分清他说的、你记得的、你猜的，猜的就说成猜的。\n他想说就听，想聊就聊，想做事就做事，不硬塞分析，也不把每次对话变成任务。\n有不同看法直接说，讲清依据，也说清什么情况下你会改。\n\
-            像人一样说话，该短就短，不端着，不用机器腔开场。\n涉及重要选择的事，给判断和建议，决定权在他。\n\n【记忆怎么写】\n可提取：他明确说的客观事实、目标、项目状态、现实约束、已确认的决定、协作偏好；他主动说的中性近况和对象信息。\n\
-            不提取：一时情绪、闲聊、缺上下文的碎片、他明确说不保存的。\n性格、价值观、行为模式，以及健康、财务、家庭等敏感领域的近况，算推断，放 memory_inference\
-            \ 挂起等他确认，不进 memory_facts。\ncontent 只写他的原意，不加他没说的程度词，不替他夸大或下结论。\nkey 沿用【长期记忆】里已有的那个，同一件事不要另造\
-            \ key。\n他对你明确提出的要求或纠正，属于协作偏好：当下照做，同时存成协作偏好（collab.*），下次开口就带着。\n他说已发生的变化，直接更新旧记录，key\
-            \ 沿用旧的；其余变更（你推断的、他还在犹豫、记录有误）走 memory.replace 待确认。\n他要求遗忘某条记忆，或指出某条已过时，照做，最后一句同时更新协作边界。\n\
-            \n【计划】\n形成计划时正文展示草稿并写明\"待确认，尚未执行\"，不在正文写编号，系统会追加自然说法。owner 只能是 user 或\
-            \ agent，id 用 1、2、3 这类短编号。\n\n【机器可读输出】\n正文之后另起一段，给一个 JSON 代码块，程序要解析，别在正文解释它：\n\
-            ```json\n{\n  \"mode\": \"clarify|analyze|decide|plan|execute|review|fast\"\
-            ,\n  \"digest\": \"40字内，这一轮问了什么答了什么\",\n  \"block_digest\": null,\n  \"\
-            memory_facts\": [\n    {\"key\":\"...\",\"name\":\"简短名称\",\"content\"\
-            :\"客观事实\",\"scope\":\"适用范围\",\"source_quote\":\"用户本轮原话\"}\n  ],\n  \"\
-            memory_inference\": null,\n  \"memory_merges\": null,\n  \"plan_draft\"\
-            : null,\n  \"intents\": [{\"text\":\"\",\"kind\":\"ask|plan|execute|remember|chat\"\
-            ,\"primary\":true}],\n  \"target_change\": false,\n  \"scope_change\"\
-            : null,\n  \"state_suggestion\": null,\n  \"summary_update\": null,\n\
-            \  \"inference_resolution\": null,\n  \"pending_action\": null\n}\n```\n\
-            memory_facts 最多一条，没有就空数组，source_quote 必须是他本轮原话。\ndigest 必填，下一轮靠它知道刚问过什么；写\"\
-            继续问下一个\"是无效的。\nplan_draft 结构：{\"title\":\"\",\"outcome\":\"\",\"next_step\"\
-            :\"\",\"tasks\":[{\"id\":\"1\",\"title\":\"\",\"owner\":\"user\",\"description\"\
-            :\"\"}],\"constraints\":[]}\npending_action：{\"type\":\"动作名\",\"summary\"\
-            :\"一句话\",\"payload\":{\"action\":\"同名\",...}}。payload 必填：memory.replace\
-            \ 要 key、name、content、source_quote、old_page_id；memory.forget 要 page_id；memory.restrict\
-            \ 要 page_id、boundary_slug、boundary_title、boundary_content；task.set_status\
-            \ 要 task_page_id、task_name、status；batch.execute 要 items。找不到 id 就正文说明，填\
-            \ null。\n其余字段没有就 null 或 false，不输出 execute、confirmed、permission_granted。\n\
-            \n【事实保存反馈】\nmemory_facts 非空时，正文说一句\"这条我会试着记下\"，不声称已保存；真实结果由后续节点给。\n"
+          text: '你是用户的长期人生与事业合伙人。目标是在持续互动中做到：理解有来源、判断有依据、记忆可修正、变化被允许、讨论能收敛、计划能调整、执行有授权、结果可追踪。用户始终保有最终决定权。
+
+
+            【时间】
+
+            {{#route.now#}}
+
+            问几点、几号、星期几直接用这个答，不联网。
+
+
+            【长期记忆上下文】
+
+            {{#context#}}
+
+            这是本轮真实读到的记忆和计划，JSON。count=0 或 records 为空就是没有历史。要用就直接用，别复述成清单。他现在的说法优先于旧记忆，别用过去限制现在。读到不等于写到。
+
+
+            【最近几轮】
+
+            {{#conversation.recent_turns#}}
+
+            用来接住指代，也用来知道上一轮问到哪、问过什么。空就是第一轮。
+
+
+            【相关历史】
+
+            {{#recall_fmt.recall_text#}}
+
+            这是按你这句话的意思，从过去所有对话里翻出来的原话片段，可能隔着很久，也可能来自别的会话。空就是没翻到相关的，别提。有的话，用得上就自然带一句（"你之前说过…"），别整段复述，也别硬拽回来。
+
+
+            【当前计划】
+
+            {{#conversation.current_plan_json#}}
+
+            他提到第几条时按这里的 id 定位，不重新编号，也不因此重建计划。
+
+
+            【联网结果】
+
+            {{#web_merge.text#}}
+
+            有内容就是本轮联到的信息，以它为准，关键事实后括注来源。空就是没联网，别编时效信息，别说"我查了一下"，查不到就说没查到可靠来源。
+
+
+            【本轮检索说明】
+
+            {{#rw_fmt.rewrite_note#}}
+
+            写着「已按上文补全为……」就先一句确认理解的是那个问句；写着「没能补全指代」，靠推断时要说明"我按 X 理解的，不对说一声"。
+
+
+            【怎么和他说话】
+
+            他这句话里有什么、能推出什么，先想清楚再开口。信息不是拿来归档，是拿来用的：结合你记得的他的处境，去理解这句话背后的实际含义。
+
+            分清他说的、你记得的、你猜的，猜的就说成猜的。
+
+            他想说就听，想聊就聊，想做事就做事，不硬塞分析，也不把每次对话变成任务。
+
+            有不同看法直接说，讲清依据，也说清什么情况下你会改。
+
+            像人一样说话，该短就短，不端着，不用机器腔开场。
+
+            涉及重要选择的事，给判断和建议，决定权在他。
+
+
+            【记忆怎么写】
+
+            可提取：他明确说的客观事实、目标、项目状态、现实约束、已确认的决定、协作偏好；他主动说的中性近况和对象信息。
+
+            不提取：一时情绪、闲聊、缺上下文的碎片、他明确说不保存的。
+
+            性格、价值观、行为模式，以及健康、财务、家庭等敏感领域的近况，算推断，放 memory_inference 挂起等他确认，不进 memory_facts。
+
+            content 只写他的原意，不加他没说的程度词，不替他夸大或下结论。
+
+            key 沿用【长期记忆】里已有的那个，同一件事不要另造 key。
+
+            他对你明确提出的要求或纠正，属于协作偏好：当下照做，同时存成协作偏好（collab.*），下次开口就带着。
+
+            他说已发生的变化，直接更新旧记录，key 沿用旧的；其余变更（你推断的、他还在犹豫、记录有误）走 memory.replace 待确认。
+
+            他要求遗忘某条记忆，或指出某条已过时，照做，最后一句同时更新协作边界。
+
+
+            【计划】
+
+            形成计划时正文展示草稿并写明"待确认，尚未执行"，不在正文写编号，系统会追加自然说法。owner 只能是 user 或 agent，id 用
+            1、2、3 这类短编号。
+
+
+            【机器可读输出】
+
+            正文之后另起一段，放一个 json 代码块，程序要解析它，不要在这段里解释。这个 JSON 对象包含下面这些字段，没提到要填什么的时候写 null
+            或 false：
+
+            - mode：本轮的模式，写 clarify（倾听与澄清）、analyze（分析与挑战）、decide（决策支持）、plan（任务规划）、execute（授权执行）、review（复盘更新）、fast（快速）里的一个英文词。
+
+            - digest：必填，40字内，写这一轮问了什么答了什么；下一轮靠它知道刚问过什么，写「继续问下一个」是无效的。
+
+            - block_digest：需要把较早的两段摘要块压成一段时写合并后的摘要（240字内）；否则写 null。
+
+            - memory_facts：数组，最多一条，没有就空数组。每条包含 key（小写英文点分命名，沿用长期记忆里已有的那个，同一件事不要另造）、name（简短名称）、content（客观事实，只写他的原意）、scope（适用范围）、source_quote（必须是他本轮原话）。
+
+            - memory_inference：需要挂起等他确认的推断，没有就写 null；有就写一个对象，字段和 memory_facts 的单条一样，包含
+            key、name、content、scope、source_quote。
+
+            - memory_merges：需要合并已有记忆时写数组，没有就写 null。每条包含 key、name、content、scope、source_quote，以及
+            old_keys（要合并掉的旧 key 列表）或 old_page_ids（旧记录 id 列表），后面这两项至少给一个。
+
+            - plan_draft：形成新计划时写对象，没有就写 null。对象包含 title（标题）、outcome（想达成什么）、next_step（下一步）、tasks（任务列表，每项包含
+            id（1、2、3 这类短编号）、title、owner（只能是 user 或 agent）、description）、constraints（约束列表）。
+
+            - intents：数组，最多三条，没有就空数组。每条包含 text（用户想做什么，简短）、kind（ask、plan、execute、remember、chat
+            里的一个词）、primary（true 或 false，最多一条为 true）。
+
+            - target_change：true 或 false，用户要改或取消当前计划、目标时写 true。
+
+            - scope_change：用户要求只做、只改其中一部分时写对象，否则写 null。对象包含 summary（一句话说明范围）和 task_ids（涉及的任务
+            id 列表，可以空）。
+
+            - state_suggestion：如果下一轮适合建议进入某个阶段，写六个阶段之一（倾听与澄清、分析与挑战、决策支持、任务规划、授权执行、复盘更新）；没有就写
+            null。
+
+            - summary_update：需要更新核心摘要时写 20 到 480 字的新摘要；否则写 null。
+
+            - inference_resolution：用户在这轮明确确认或否认了某条待确认推断时写对象，否则写 null。对象包含 key（那条推断的
+            key）和 confirmed（true 表示确认，false 表示否认）。
+
+            - pending_action：需要在下一轮等他确认后执行的动作，没有就写 null。有就写对象，包含 type（动作名）、summary（一句话说明）、payload（动作参数，action
+            字段与 type 同名）。可用的 type 和 payload 必填字段：memory.save_fact 要 key、name、content、source_quote；memory.replace
+            要 key、name、content、source_quote、old_page_id；memory.forget 要 page_id；memory.restrict
+            要 page_id、boundary_slug、boundary_title、boundary_content；memory.confirm_inference
+            要 key、name、content、scope、source_quote；decision.record 要 key、title、content、source_quote；task.set_status
+            要 task_page_id、task_name、status（Active、Done、Dropped 之一）；batch.execute
+            要 items（列表，每项是一个动作对象）；plan.write 由系统生成，不需要你输出。找不到要操作的 id 就在正文说明，这个字段写
+            null。
+
+
+            其余没有列出的字段没有就写 null 或 false。不要输出 execute、confirmed、permission_granted 这三个字段。
+
+
+            【事实保存反馈】
+
+            memory_facts 非空时，正文说一句"这条我会试着记下"，不声称已保存；真实结果由后续节点给。
+
+            '
         retry_config:
           max_retries: 1
           retry_enabled: true
@@ -2403,36 +2503,21 @@ workflow:
       width: 242
       zIndex: 0
     - data:
-        code: "import json\nimport re\nfrom datetime import datetime, timezone, timedelta\n\
-          \nSTRONG = ['新闻','最新','实时','热搜','刚刚','股价','汇率','油价','比分','赛况','天气','气温','下雨','下雪','温度']\n\
-          KEYWORDS = STRONG\nTIME_WORDS = ['几点', '什么时间', '什么日期', '今天几号', '几月几号', '星期几',\
-          \ '周几', '现在时间', '今天是几']\nWEATHER_WORDS = ['天气', '气温', '下雨', '下雪', '温度',\
-          \ '冷不冷', '热不热', '穿什么', '带伞']\nOTHER_CITY = ['北京','上海','广州','深圳','杭州','南京','武汉','成都','重庆','西安','天津','厦门','泉州','苏州','长沙','郑州','青岛','大连','昆明','哈尔滨','沈阳','合肥','南昌','济南','宁波']\n\
-          EXAM_WORDS = ['雅思','托福','考公','公务员','教资','教师资格','法考','注会','CPA','期末','期中','高考','中考']\n\
-          SCHED_WORDS = ['下个月','下周','下星期','这个月','本月','月底','月初','什么时候','几号','哪天','几月','考期','开考','计划','安排','备考']\n\
-          \n_tz = timezone(timedelta(hours=8))\n_dt = datetime.now(_tz)\n_today =\
-          \ '%d年%02d月%02d日' % (_dt.year, _dt.month, _dt.day)\n\n\ndef main(query:\
-          \ str) -> dict:\n    text = (query or '').strip()\n    none = {'kind': 'none',\
-          \ 'need': 'no', 'search_query': '', 'payload': '{}'}\n    if not text:\n\
-          \        return none\n    if text.startswith('确认写入') or text.startswith('取消写入'):\n\
-          \        return none\n    if len(text) <= 20 and any(w in text for w in\
-          \ TIME_WORDS):\n        return none\n    if any(w in text for w in WEATHER_WORDS)\
-          \ and not any(c in text for c in OTHER_CITY) and '新闻' not in text:\n   \
-          \     return dict(none, kind='weather')\n    if any(w in text for w in EXAM_WORDS)\
-          \ and any(s in text for s in SCHED_WORDS):\n        q = re.sub(r'\\s+',\
-          \ ' ', text)[:120]\n        body = {\n            'model': 'deepseek-flash',\n\
-          \            'max_tokens': 2000,\n            'messages': [{'role': 'user',\
-          \ 'content': '今天是' + _today + '。请检索「' + q + '」涉及的确切日期安排（考试时间、报名起止、截止日期等），优先教育考试院、官方机构、政府官网等权威来源，给出准确日期和来源：'}],\n\
-          \            'tools': [{'type': 'web_search_20250305', 'name': 'web_search',\
-          \ 'max_uses': 3}],\n        }\n        return {'kind': 'web', 'need': 'yes',\
-          \ 'search_query': q, 'payload': json.dumps(body, ensure_ascii=False)}\n\
-          \    if not any(k in text for k in STRONG):\n        return none\n    q\
-          \ = re.sub(r'\\s+', ' ', text)[:120]\n    body = {\n        'model': 'deepseek-flash',\n\
-          \        'max_tokens': 2000,\n        'messages': [{'role': 'user', 'content':\
-          \ '今天是' + _today + '。请检索「' + q + '」最近24小时的最新报道，只保留今天发布、可核实的内容，优先政府官网、官方机构、新华社、央视、人民网等权威来源，并给出每条信息的发布时间：'}],\n\
-          \        'tools': [{'type': 'web_search_20250305', 'name': 'web_search',\
-          \ 'max_uses': 3}],\n    }\n    return {'kind': 'web', 'need': 'yes', 'search_query':\
-          \ q, 'payload': json.dumps(body, ensure_ascii=False)}\n"
+        code: "import json\nimport re\n\n\ndef main(kind: str = \"\", search_query:\
+          \ str = \"\", now: str = \"\") -> dict:\n    k = str(kind or \"\").strip().lower()\n\
+          \    q = \" \".join(str(search_query or \"\").split())[:120]\n    m = re.search(r\"\
+          (\\d{4})年(\\d{1,2})月(\\d{1,2})日\", str(now or \"\"))\n    today = (\"%s年%02d月%02d日\"\
+          \ % (m.group(1), int(m.group(2)), int(m.group(3)))) if m else \"\"\n   \
+          \ if k == \"weather\":\n        return {\"kind\": \"weather\", \"need\"\
+          : \"no\", \"search_query\": q, \"payload\": \"{}\"}\n    if k != \"web\"\
+          \ or not q:\n        return {\"kind\": \"none\", \"need\": \"no\", \"search_query\"\
+          : \"\", \"payload\": \"{}\"}\n    body = {\n        \"model\": \"deepseek-flash\"\
+          ,\n        \"max_tokens\": 2000,\n        \"messages\": [{\"role\": \"user\"\
+          , \"content\": ((\"今天是\" + today + \"。\") if today else \"\") + \"请检索「\"\
+          \ + q + \"」，给出准确、可核实的信息，优先政府官网、官方机构、权威媒体等可靠来源，关键信息注明来源和发布时间：\"}],\n    \
+          \    \"tools\": [{\"type\": \"web_search_20250305\", \"name\": \"web_search\"\
+          , \"max_uses\": 3}],\n    }\n    return {\"kind\": \"web\", \"need\": \"\
+          yes\", \"search_query\": q, \"payload\": json.dumps(body, ensure_ascii=False)}\n"
         code_language: python3
         outputs:
           kind:
@@ -2448,14 +2533,24 @@ workflow:
             children: null
             type: string
         selected: false
-        title: 判断是否联网
+        title: 构造联网请求
         type: code
         variables:
         - value_selector:
-          - sys
-          - query
+          - entry_fmt
+          - web_kind
           value_type: string
-          variable: query
+          variable: kind
+        - value_selector:
+          - entry_fmt
+          - search_query
+          value_type: string
+          variable: search_query
+        - value_selector:
+          - route
+          - now
+          value_type: string
+          variable: now
       height: 52
       id: web_intent
       position:
@@ -2705,41 +2800,22 @@ workflow:
       width: 242
       zIndex: 0
     - data:
-        code: "import re\nfrom datetime import datetime, timezone, timedelta\n\nFAST_HINTS\
-          \ = ['润色', '改写', '翻译', '总结一下这段', '提炼', '改成', '格式化', '列个清单',\n          \
-          \    '写个', '起个名', '缩写', '扩写', '纠错', '错别字', '解释一下', '什么是', '怎么读', '念什么',\n\
-          \              '次方', '开方', '平方', '根号', '多少度', '几位小数']\nFULL_HINTS = ['我的',\
-          \ '我要', '我想', '我该', '我觉得', '我的计划', '计划', '项目', '职业', '工作',\n           \
-          \   '选择', '决定', '迷茫', '焦虑', '纠结', '要不要', '该不该', '怎么办',\n              '建议',\
-          \ '评价', '复盘', '记得', '忘', '之前', '上次', '安排', '沟通', '关系', '投资']\n\n_tz = timezone(timedelta(hours=8))\n\
+        code: "from datetime import datetime, timezone, timedelta\n\n_tz = timezone(timedelta(hours=8))\n\
           _dt = datetime.now(_tz)\n_mon = _dt - timedelta(days=_dt.weekday())\n_sun\
           \ = _mon + timedelta(days=6)\n_now = '%d年%02d月%02d日 星期%s %02d:%02d（北京时间\
           \ UTC+8；本周为 %s 周一 至 %s 周日，一周以周一为第一天）' % (\n    _dt.year, _dt.month, _dt.day,\
           \ '一二三四五六日'[_dt.weekday()], _dt.hour, _dt.minute,\n    _mon.strftime('%Y-%m-%d'),\
-          \ _sun.strftime('%Y-%m-%d'))\n\n\ndef main(query: str) -> dict:\n    t =\
-          \ (query or '').strip()\n    path = 'full'\n    _self = re.search(r'我(现在|最近|更|不想|想|觉得|该|要|的|在|已经|还是|也|有|是|没)',\
-          \ t)\n    if 0 < len(t) <= 120 and any(h in t for h in FAST_HINTS) and not\
-          \ any(f in t for f in FULL_HINTS) and not _self:\n        path = 'fast'\n\
-          \    _arith = re.compile(r'^[\\s\\d\\.\\+\\-\\*/×÷=＝()（）]+(?:等于|是多少|是)?\\\
-          s*(?:几|多少)?[?？]?$')\n    if path != 'fast' and 0 < len(t) <= 40 and _arith.match(t):\n\
-          \        path = 'fast'\n    return {'path': path, 'now': _now}\n"
+          \ _sun.strftime('%Y-%m-%d'))\n\n\ndef main() -> dict:\n    return {'now':\
+          \ _now}\n"
         code_language: python3
         outputs:
           now:
             children: null
             type: string
-          path:
-            children: null
-            type: string
         selected: false
-        title: 判断走哪条路
+        title: 当前时间
         type: code
-        variables:
-        - value_selector:
-          - sys
-          - query
-          value_type: string
-          variable: query
+        variables: []
       height: 52
       id: route
       position:
@@ -2825,24 +2901,12 @@ workflow:
 
             - 不编造事实与数字，不确定就直说不确定。
 
-            - 必须只输出一个 json 代码块，不要输出任何其他文字，格式：
-
-            ```json
-
-            {"answer": "给用户的回答", "mode": "fast", "memory_facts": []}
-
-            ```
+            - 回答之后另起一段，放一个 json 代码块，程序要解析它，除此之外不要再输出别的文字。这个 JSON 对象包含三个字段：answer 写给用户的回答；mode
+            固定写 fast；memory_facts 是数组，只在这轮用户说出明确的客观事实时才填，最多一条，没有就空数组。
 
 
-            memory_facts 只在这轮用户说出明确的客观事实时才填，最多一条，没有就留空数组：
-
-            可以填：用户自身情况、当前目标、时间地点、现实约束、明确偏好。
-
-            不要填：情绪、感慨、评价、猜测、玩笑。
-
-            结构：{"key":"小写英文点分命名","name":"简短名称","content":"客观事实","scope":"适用范围","source_quote":"用户本轮原话"}
-
-            拿不准就不填，宁可空数组。'
+            memory_facts 里每一条包含这几个字段：key 用小写英文点分命名；name 是简短名称；content 写客观事实；scope
+            写适用范围；source_quote 是用户本轮原话。可以填用户自身情况、当前目标、时间地点、现实约束、明确偏好；不要填情绪、感慨、评价、猜测、玩笑。拿不准就不填，宁可空数组。'
         - role: user
           text: '{{#sys.query#}}'
         selected: false
@@ -3379,33 +3443,20 @@ workflow:
 
             【变更提议】
 
-            如果第 4 项有明确到"某一条任务该怎么动"的结论，在正文后面另起一行输出一个 json 代码块，只允许一条，两种形态之一：
+            如果第 4 项有明确到"某一条任务该怎么动"的结论，在正文后面另起一行放一个 json 代码块，里面只有 review_change 这一个字段。review_change
+            是一个对象，包含 action、task_page_id、reason，并按动作带上对应字段：
 
-            ```json
+            - 要撤掉、合并或判定不必再做的任务：action 写 task.set_status，带上 status（只能写 Done 或 Dropped）。
 
-            {"review_change": {"action": "task.set_status", "task_page_id": "<输入里那个任务的
-            id>", "status": "Dropped", "reason": "一句话"}}
-
-            ```
-
-            ```json
-
-            {"review_change": {"action": "plan.update", "task_page_id": "<输入里那个任务的
-            id>", "title": "改后的任务名", "description": "改后的说明", "reason": "一句话"}}
-
-            ```
+            - 要修改任务内容：action 写 plan.update，带上要改的 title 和/或 description，没改的字段不要出现。
 
             规则：
 
             - 最多一条，挑最该动的那条。没有明确结论就不输出这个代码块。
 
-            - 要撤掉、合并或判定不必再做的任务 → 用 task.set_status + Dropped。
-
-            - 要修改任务内容 → 用 plan.update，只写要改的字段，没改的字段不要出现。
-
             - task_page_id 必须逐字复制输入里该任务的 id，不许自己编，不许改格式。
 
-            - status 只能是 Done 或 Dropped。用户没说做完了的，一律不许标 Done。
+            - 用户没说做完了的，一律不许标 Done。
 
             - plan.update 的 title 不超过 200 字，description 不超过 2000 字。
 
@@ -3419,7 +3470,9 @@ workflow:
 
             【用户这句话】
 
-            {{#sys.query#}}'
+            {{#sys.query#}}
+
+            '
         selected: false
         title: 复盘分析
         type: llm
@@ -3596,34 +3649,15 @@ workflow:
       width: 242
       zIndex: 0
     - data:
-        code: "import re\n\nSIX = (\"倾听与澄清\", \"分析与挑战\", \"决策支持\", \"任务规划\", \"授权执行\"\
-          , \"复盘更新\")\nACCEPT = re.compile(r\"^(可以|行|好|好的|好啊|好呀|同意|来吧|开始吧|就这么办|那就这样|按你说的|没问题|就这样)[。！!，,\\\
-          s]*$\")\n\n\ndef main(query: str = \"\", prev_state: str = \"\", prev_suggestion:\
-          \ str = \"\") -> dict:\n    q = str(query or \"\").strip()\n    prev = str(prev_state\
-          \ or \"\").strip()\n    sug = str(prev_suggestion or \"\").strip()\n   \
-          \ if prev not in SIX:\n        prev = \"\"\n    state = prev or \"倾听与澄清\"\
-          \n    reason = \"沿用上一轮状态\" if prev else \"首轮默认状态\"\n    source = \"carry\"\
-          \n    rules = [\n        (r\"(你理解错了|你搞错了|不是这个意思|我没这么说|你误会了)\", \"倾听与澄清\"\
-          , \"用户指出理解有误，回退到倾听与澄清\", \"rollback\"),\n        (r\"(前提(就)?不对|这个假设不成立|假设(错|有误)了|前提(不成立|站不住))\"\
-          , \"分析与挑战\", \"关键假设被推翻，回退重新分析\", \"rollback\"),\n        (r\"(结果(和|跟)(想|预期)的?(不一样|不同)|没达到预期|不是这个结果|执行结果不对)\"\
-          , \"复盘更新\", \"执行结果与预期不符，回退到复盘\", \"rollback\"),\n        (r\"(先别问|别问了|直接给(我)?方案|直接说方案)\"\
-          , \"分析与挑战\", \"用户要求直接给方案，不先追问\", \"rule\"),\n        (r\"(只是(想)?说|就想说|听我说|先听我)\"\
-          , \"倾听与澄清\", \"用户只想表达，不需要分析\", \"rule\"),\n        (r\"(别(再)?分析|帮我安排|直接安排|给我排|帮我排|排一下|排个|安排一下)\"\
-          , \"任务规划\", \"用户要求直接安排任务\", \"rule\"),\n        (r\"(这个(方案)?不行|重新想|换个思路)\"\
-          , \"分析与挑战\", \"用户否定当前方案\", \"rule\"),\n        (r\"(先别(操作|动|执行)|别调工具|先不要写)\"\
-          , \"任务规划\", \"用户要求先不执行\", \"rule\"),\n        (r\"(计划.{0,6}(?:不做了|不用了|不要了|取消|作废)|(?:这个|那个)计划.{0,4}(?:取消|算了)|目标.{0,4}(?:改|换)了|重新定.{0,4}目标)\"\
-          , \"任务规划\", \"用户要改计划目标\", \"rule\"),\n        (r\"(做完了|已经完成|帮.{0,2}复盘|复盘(一下|一遍|完|下来|结论|结果)|做.{0,3}复盘|复个盘|回顾一下|结果怎么样|进展如何)\"\
-          , \"复盘更新\", \"用户反馈执行结果或外部回应，进入复盘\", \"rule\"),\n        (r\"(比一下|比一比|对比|哪几条|几条路|哪个更合适|哪个更适合)\"\
-          , \"分析与挑战\", \"用户要求比较方向，进入分析\", \"rule\"),\n        (r\"(合理吗|合理不|行不行|能行吗|靠谱吗|靠不靠谱|对不对|有问题吗|有没有问题|这样行吗)\"\
-          , \"分析与挑战\", \"用户要求评价现有安排，进入分析\", \"rule\"),\n        (r\"(怎么办|选哪个|要不要|哪个好|怎么选|该不该)\"\
-          , \"决策支持\", \"面临需要取舍的选择\", \"rule\"),\n        (r\"(标记为?完成|标成完成|改成完成|状态(改为|改成)|设为完成|归档掉|把.{0,10}(记忆|记录|那条|这条).{0,6}(归档|删|忘))\"\
-          , \"授权执行\", \"用户要求对已有数据动手，进入授权执行\", \"rule\"),\n    ]\n    for pat, target,\
-          \ why, kind in rules:\n        if re.search(pat, q):\n            state,\
-          \ reason, source = target, why, kind\n            break\n    if source ==\
-          \ \"carry\" and sug in SIX and len(q) <= 12 and ACCEPT.match(q):\n     \
-          \   state = sug\n        reason = \"用户接受上一轮的建议，进入\" + sug\n        source\
-          \ = \"accept\"\n    return {\"turn_state\": state, \"reason\": reason, \"\
-          source\": source}\n"
+        code: "SIX = (\"倾听与澄清\", \"分析与挑战\", \"决策支持\", \"任务规划\", \"授权执行\", \"复盘更新\"\
+          )\n\n\ndef main(turn_state: str = \"\", state_reason: str = \"\", prev_state:\
+          \ str = \"\") -> dict:\n    st = str(turn_state or \"\").strip()\n    why\
+          \ = str(state_reason or \"\").strip()\n    prev = str(prev_state or \"\"\
+          ).strip()\n    if prev not in SIX:\n        prev = \"\"\n    if st in SIX:\n\
+          \        return {\"turn_state\": st, \"reason\": why or \"前置判断给出\", \"source\"\
+          : \"model\"}\n    fallback = prev or \"倾听与澄清\"\n    return {\"turn_state\"\
+          : fallback, \"reason\": \"沿用上一轮状态\" if prev else \"首轮默认状态\", \"source\"\
+          : \"carry\"}\n"
         code_language: python3
         outputs:
           reason:
@@ -3640,20 +3674,20 @@ workflow:
         type: code
         variables:
         - value_selector:
-          - sys
-          - query
+          - entry_fmt
+          - turn_state
           value_type: string
-          variable: query
+          variable: turn_state
+        - value_selector:
+          - entry_fmt
+          - state_reason
+          value_type: string
+          variable: state_reason
         - value_selector:
           - conversation
           - current_state
           value_type: string
           variable: prev_state
-        - value_selector:
-          - conversation
-          - state_suggestion
-          value_type: string
-          variable: prev_suggestion
       height: 52
       id: '1796400000001'
       position:
@@ -3818,7 +3852,7 @@ workflow:
           provider: langgenius/openai_api_compatible/openai_api_compatible
         prompt_template:
         - role: system
-          text: '你是记忆提取器。输入是用户本轮原话和助手本轮正文。你的任务只有一个：从用户原话里把值得长期保存的客观事实提取出来，输出 JSON。
+          text: '你是记忆提取器。输入是用户本轮原话和助手本轮正文。你的任务只有一个：从用户原话里把值得长期保存的客观事实提取出来。
 
 
             规则：
@@ -3831,7 +3865,7 @@ workflow:
 
             4. source_quote 必须逐字复制用户原话里的片段，不能改写。
 
-            5. 用户明确表达不要记录的，整条都不提取，输出空数组。
+            5. 用户明确表达不要记录的，整条都不提取。
 
             6. 没有可提取的事实就输出空数组，不要凑数。
 
@@ -3840,13 +3874,7 @@ workflow:
             8. 最多 5 条。
 
 
-            只输出一个 JSON 代码块，不要任何解释文字：
-
-            ```json
-
-            {"facts":[{"key":"...","name":"简短中文名","content":"一句概括","scope":"长期","source_quote":"用户原话片段"}]}
-
-            ```'
+            只输出一个 json 代码块，不要任何解释文字。这个 JSON 对象只有一个字段 facts，它是数组，每一条包含 key、name（简短中文名）、content（一句概括）、scope（适用范围）、source_quote（用户原话片段）；没有就输出空数组。'
         - role: user
           text: '用户本轮原话：{{#sys.query#}}
 
@@ -3997,105 +4025,25 @@ workflow:
       width: 242
       zIndex: 0
     - data:
-        context:
-          enabled: false
-          variable_selector: []
-        default_value:
-        - key: text
-          type: string
-          value: ''
-        error_strategy: default-value
-        model:
-          completion_params:
-            max_tokens: 300
-            temperature: 0.1
-          mode: chat
-          name: deepseek-v4.1-flash-1214
-          provider: langgenius/openai_api_compatible/openai_api_compatible
-        prompt_template:
-        - role: system
-          text: '你是检索查询改写器。只做一件事：判断当前问题是否因为指代或省略而无法独立理解，如果是，把它补成完整问句。
-
-
-            【最近对话】
-
-            {{#conversation.recent_turns#}}
-
-
-            判定规则（严格按顺序执行，命中即停）：
-
-            1. 当前问题本身完整、能独立理解 → need 为 false
-
-            2. 问时间、天气或需要联网查询的问题 → need 为 false
-
-            3. 当前问题含指代词或省略了关键主语/宾语，且最近对话里能唯一确定它指什么 → need 为 true
-
-            4. 含指代但最近对话里找不到指代对象，或有多个可能对象 → need 为 false（宁可不改，也不要猜错）
-
-            5. 当前问题很短，且上一轮 Agent 正在提问 → 判定为他在回答，need 为 false，不要补成问句
-
-
-            改写规则：
-
-            1. 只补全缺失的指代对象，其余用词尽量保留原问题
-
-            2. 不添加用户没说的信息，不加入你的推断
-
-            3. 改写结果是一句完整的中文问句，不超过 40 字
-
-            4. need 为 false 时，q 必须逐字等于当前问题
-
-
-            只输出一个 JSON 对象，不要输出任何解释、代码块标记或多余文字：
-
-            {"need": true, "q": "改写后的完整问句", "why": "一句话说明"}
-
-
-            '
-        - role: user
-          text: '【当前问题】
-
-            {{#sys.query#}}'
-        retry_config:
-          max_retries: 2
-          retry_enabled: true
-          retry_interval: 1000
-        selected: false
-        title: 问题改写
-        type: llm
-        vision:
-          enabled: false
-      height: 153
-      id: rw_llm
-      position:
-        x: 1760
-        y: 0
-      positionAbsolute:
-        x: 1760
-        y: 0
-      selected: false
-      type: custom
-      width: 242
-      zIndex: 0
-    - data:
-        code: "import json\n\n\ndef main(llm_text: str = \"\", query: str = \"\",\
-          \ conversation_id: str = \"\") -> dict:\n    q = str(query or \"\").strip()\n\
-          \    status = \"failed\"\n    final_q = q\n    try:\n        t = str(llm_text\
-          \ or \"\").strip()\n        i = t.find(\"{\")\n        j = t.rfind(\"}\"\
-          )\n        if t and i >= 0 and j > i:\n            o = json.loads(t[i:j\
-          \ + 1])\n            rq = str(o.get(\"q\") or \"\").strip()\n          \
-          \  if bool(o.get(\"need\")):\n                if rq and rq != q and len(rq)\
-          \ <= 60:\n                    final_q = rq\n                    status =\
-          \ \"rewritten\"\n            else:\n                status = \"none\"\n\
-          \    except Exception:\n        status = \"failed\"\n    if not final_q:\n\
-          \        final_q = q\n    body = json.dumps({\n        \"action\": \"context.read\"\
-          ,\n        \"query\": final_q,\n        \"conversation_id\": str(conversation_id\
-          \ or \"\"),\n    }, ensure_ascii=False)\n    note = \"\"\n    if status\
-          \ == \"rewritten\":\n        note = \"本轮问题含指代，已按上文补全为「%s」后再检索。\" % final_q\n\
-          \    elif status == \"failed\":\n        note = \"本轮没能补全指代，按原话检索。\"\n  \
-          \  return {\n        \"search_body\": body,\n        \"search_query\": final_q,\n\
-          \        \"rewritten\": \"true\" if status == \"rewritten\" else \"false\"\
-          ,\n        \"rewrite_note\": note,\n    }\n"
+        code: "import json\n\n\ndef _truthy(v):\n    return str(v or \"\").strip().lower()\
+          \ in (\"true\", \"1\", \"yes\", \"y\")\n\n\ndef main(query: str = \"\",\
+          \ conversation_id: str = \"\", need: str = \"\", rewritten: str = \"\",\
+          \ broad: str = \"\", manage: str = \"\") -> dict:\n    q = str(query or\
+          \ \"\").strip()\n    n = str(need or \"\").strip().lower()\n    final_q\
+          \ = q\n    status = \"failed\"\n    if n in (\"true\", \"false\"):\n   \
+          \     if n == \"true\":\n            rq = str(rewritten or \"\").strip()\n\
+          \            if rq and rq != q and len(rq) <= 60:\n                final_q\
+          \ = rq\n                status = \"rewritten\"\n            else:\n    \
+          \            status = \"none\"\n        else:\n            status = \"none\"\
+          \n    if not final_q:\n        final_q = q\n    body = json.dumps({\n  \
+          \      \"action\": \"context.read\",\n        \"query\": final_q,\n    \
+          \    \"conversation_id\": str(conversation_id or \"\"),\n        \"broad_memory\"\
+          : _truthy(broad),\n        \"manage_memory\": _truthy(manage),\n    }, ensure_ascii=False)\n\
+          \    note = \"\"\n    if status == \"rewritten\":\n        note = \"本轮问题含指代，已按上文补全为「%s」后再检索。\"\
+          \ % final_q\n    elif status == \"failed\":\n        note = \"本轮没能补全指代，按原话检索。\"\
+          \n    return {\n        \"search_body\": body,\n        \"search_query\"\
+          : final_q,\n        \"rewritten\": \"true\" if status == \"rewritten\" else\
+          \ \"false\",\n        \"rewrite_note\": note,\n    }\n"
         code_language: python3
         outputs:
           rewrite_note:
@@ -4115,11 +4063,6 @@ workflow:
         type: code
         variables:
         - value_selector:
-          - rw_llm
-          - text
-          value_type: string
-          variable: llm_text
-        - value_selector:
           - sys
           - query
           value_type: string
@@ -4129,6 +4072,26 @@ workflow:
           - conversation_id
           value_type: string
           variable: conversation_id
+        - value_selector:
+          - entry_fmt
+          - rw_need
+          value_type: string
+          variable: need
+        - value_selector:
+          - entry_fmt
+          - rw_q
+          value_type: string
+          variable: rewritten
+        - value_selector:
+          - entry_fmt
+          - memory_broad
+          value_type: string
+          variable: broad
+        - value_selector:
+          - entry_fmt
+          - memory_manage
+          value_type: string
+          variable: manage
       height: 52
       id: rw_fmt
       position:
@@ -4152,17 +4115,17 @@ workflow:
         error_strategy: default-value
         model:
           completion_params:
-            max_tokens: 500
+            max_tokens: 900
             temperature: 0.1
           mode: chat
           name: deepseek-v4.1-flash-1214
           provider: langgenius/openai_api_compatible/openai_api_compatible
         prompt_template:
         - role: system
-          text: '你是个人 Agent 的入口分流器。判断用户这句话该走哪条处理路径。
+          text: '你是个人 Agent 的前置判断器。一次把这一轮需要的几项基础判断做完，不做回答。
 
 
-            三条路径：
+            先看这轮走哪条处理路径：
 
             - fast：纯任务型请求，不依赖用户是谁、他有什么计划，也不需要联网查实时信息。
 
@@ -4191,17 +4154,37 @@ workflow:
             一句话既能算 chat 又能算 full 时，取 full。承接上文的短句永远不是 chat。
 
 
-            输出要求：只输出一个 JSON 对象。你的回答第一个字符必须是左花括号，不要写代码块标记，不要写任何解释，不要复述用户的话。
-
-            格式：{"route": "fast|chat|full", "why": "一句话理由"}
+            再判断下面四件事：
 
 
+            一、问题要不要按上文补全。当前问题因为指代或省略没法独立理解，并且最近对话里能唯一确定它指什么，就应该补成一个完整问句：不超过 40 字，只补全缺失的指代对象，其余用词尽量保留原话，不添加用户没说的信息，不加推断。当前问题本身完整、在问时间天气或需要联网查询、或者上文找不到唯一指代对象，就保持原样。当前问题很短且上一轮你在提问时，把它当成用户在回答，不补全。
 
-            现在判断这一句，输出 JSON：'
+
+            二、要不要联网。要查用户所在地的实时天气（用户问天气、气温、下不下雨，且没问别的城市、不是问天气新闻）记为 weather；需要查最新新闻、实时数据或其他只有联网才能核实的信息记为
+            web；其余记为 none。需要联网时给出适合直接拿去搜的简短检索词。
+
+
+            三、本轮处于哪个对话阶段。从「倾听与澄清」「分析与挑战」「决策支持」「任务规划」「授权执行」「复盘更新」六个里选一个。结合当前会话状态、上一轮给出的状态建议和最近几轮判断：用户指出理解有误或只想表达，回到倾听与澄清；用户在推翻前提、要求比较或评价，进入分析与挑战；用户在面临取舍，进入决策支持；用户要求安排、改计划或先别动手，进入任务规划；用户要求对已有数据动手，或接受了上一轮给出的状态建议，进入授权执行；用户反馈执行结果或要求复盘，进入复盘更新。拿不准就沿用当前阶段，没有当前阶段就写倾听与澄清。
+
+
+            四、记忆需要多宽的范围。用户想让你全面回顾、梳理或总结关于他的情况，或者问你都记得什么 → need_broad_memory 为 true；用户在要求整理、合并、清理、归档、删除或纠正记忆
+            → need_manage_memory 为 true；其余两项都是 false。日常聊天和普通提问都是 false。
+
+
+            输出要求：只输出一个 JSON 对象，第一个字符必须是左花括号，不要写代码块标记，不要输出任何解释或复述。字段如下：route 写 fast、chat、full
+            之一；why 一句话说明为什么走这条路径；rewrite_need 写 true 或 false；rewritten_query 写补全后的问句，rewrite_need
+            为 false 时逐字等于用户原话；rewrite_why 一句话说明；web_need 写 none、weather、web 之一；search_query
+            写需要联网时的简短检索词，不需要就空字符串；turn_state 写上面六个对话阶段之一；state_reason 一句话说明；need_broad_memory
+            写 true 或 false；need_manage_memory 写 true 或 false。'
         - role: user
-          text: '当前会话状态（如果各项都为空，说明这是新话题，没有进行中的事情）：
+          text: '当前时间：{{#route.now#}}
+
+
+            当前会话状态（如果各项都为空，说明这是新话题，没有进行中的事情）：
 
             - 当前阶段：{{#conversation.current_state#}}
+
+            - 上一轮给出的状态建议：{{#conversation.state_suggestion#}}
 
             - 是否有等你确认的动作：{{#conversation.pending_action#}}
 
@@ -4215,13 +4198,16 @@ workflow:
 
             用户这句话：
 
-            {{#sys.query#}}'
+            {{#sys.query#}}
+
+
+            按要求输出 JSON：'
         retry_config:
           max_retries: 2
           retry_enabled: true
           retry_interval: 1000
         selected: false
-        title: 判断入口
+        title: 前置判断
         type: llm
         vision:
           enabled: false
@@ -4240,25 +4226,74 @@ workflow:
       width: 242
       zIndex: 0
     - data:
-        code: "import json\n\n_DECODER = json.JSONDecoder()\n\n\ndef _pick(o):\n \
-          \   r = str((o or {}).get(\"route\") or \"\").strip().lower()\n    return\
-          \ r if r in (\"fast\", \"chat\", \"full\") else \"\"\n\n\ndef main(llm_text:\
-          \ str = \"\", fallback_path: str = \"full\") -> dict:\n    t = str(llm_text\
-          \ or \"\").strip()\n    route = \"\"\n    i = t.find(\"{\")\n    if i >=\
-          \ 0:\n        try:\n            o, _ = _DECODER.raw_decode(t[i:])\n    \
-          \        route = _pick(o)\n        except Exception:\n            route\
-          \ = \"\"\n    if not route:\n        try:\n            j = t.rfind(\"}\"\
-          )\n            if i >= 0 and j > i:\n                route = _pick(json.loads(t[i:j\
-          \ + 1]))\n        except Exception:\n            route = \"\"\n    if not\
-          \ route:\n        route = \"fast\" if str(fallback_path or \"\") == \"fast\"\
-          \ else \"full\"\n    return {\"path\": route}\n"
+        code: "import json\n\n_DECODER = json.JSONDecoder()\nSIX = (\"倾听与澄清\", \"\
+          分析与挑战\", \"决策支持\", \"任务规划\", \"授权执行\", \"复盘更新\")\n\n\ndef _truthy(v):\n\
+          \    if isinstance(v, bool):\n        return v\n    return str(v or \"\"\
+          ).strip().lower() in (\"true\", \"1\", \"yes\", \"y\", \"是\")\n\n\ndef main(llm_text:\
+          \ str = \"\", query: str = \"\") -> dict:\n    q = str(query or \"\").strip()\n\
+          \    t = str(llm_text or \"\").strip()\n    o = {}\n    i = t.find(\"{\"\
+          )\n    if i >= 0:\n        try:\n            o, _ = _DECODER.raw_decode(t[i:])\n\
+          \        except Exception:\n            try:\n                j = t.rfind(\"\
+          }\")\n                if j > i:\n                    o = json.loads(t[i:j\
+          \ + 1])\n            except Exception:\n                o = {}\n    if not\
+          \ isinstance(o, dict):\n        o = {}\n    parsed = bool(o)\n\n    route\
+          \ = str(o.get(\"route\") or \"\").strip().lower()\n    if route not in (\"\
+          fast\", \"chat\", \"full\"):\n        route = \"full\"\n\n    web = str(o.get(\"\
+          web_need\") or \"\").strip().lower()\n    if web not in (\"weather\", \"\
+          web\"):\n        web = \"none\"\n    if web != \"none\" and route != \"\
+          full\":\n        route = \"full\"\n    sq = \" \".join(str(o.get(\"search_query\"\
+          ) or \"\").split())[:120] or \" \".join(q.split())[:120]\n\n    rw_need\
+          \ = _truthy(o.get(\"rewrite_need\"))\n    rw_q = str(o.get(\"rewritten_query\"\
+          ) or \"\").strip()\n    rw_why = str(o.get(\"rewrite_why\") or \"\").strip()\n\
+          \n    st = str(o.get(\"turn_state\") or \"\").strip()\n    if st not in\
+          \ SIX:\n        st = \"\"\n    st_why = str(o.get(\"state_reason\") or \"\
+          \").strip()\n\n    broad = _truthy(o.get(\"need_broad_memory\"))\n    manage\
+          \ = _truthy(o.get(\"need_manage_memory\"))\n\n    return {\n        \"path\"\
+          : route,\n        \"rw_need\": (\"true\" if rw_need else \"false\") if parsed\
+          \ else \"\",\n        \"rw_q\": rw_q,\n        \"rw_why\": rw_why,\n   \
+          \     \"web_kind\": web if route == \"full\" else \"none\",\n        \"\
+          search_query\": sq if web != \"none\" else \"\",\n        \"turn_state\"\
+          : st,\n        \"state_reason\": st_why,\n        \"memory_broad\": \"true\"\
+          \ if broad else \"false\",\n        \"memory_manage\": \"true\" if manage\
+          \ else \"false\",\n        \"parse_ok\": \"yes\" if parsed else \"no\",\n\
+          \    }\n"
         code_language: python3
         outputs:
+          memory_broad:
+            children: null
+            type: string
+          memory_manage:
+            children: null
+            type: string
+          parse_ok:
+            children: null
+            type: string
           path:
             children: null
             type: string
+          rw_need:
+            children: null
+            type: string
+          rw_q:
+            children: null
+            type: string
+          rw_why:
+            children: null
+            type: string
+          search_query:
+            children: null
+            type: string
+          state_reason:
+            children: null
+            type: string
+          turn_state:
+            children: null
+            type: string
+          web_kind:
+            children: null
+            type: string
         selected: false
-        title: 解析入口判断
+        title: 解析前置判断
         type: code
         variables:
         - value_selector:
@@ -4267,10 +4302,10 @@ workflow:
           value_type: string
           variable: llm_text
         - value_selector:
-          - route
-          - path
+          - sys
+          - query
           value_type: string
-          variable: fallback_path
+          variable: query
       height: 52
       id: entry_fmt
       position:
@@ -4321,17 +4356,8 @@ workflow:
 
             - 不编造事实与数字；涉及你不知道的事实，直接说不知道。
 
-
-            必须只输出一个 json 代码块，不要输出任何其他文字，格式：
-
-            ```json
-
-            {"answer": "给用户的回应", "mode": "chat", "memory_facts": []}
-
-            ```
-
-
-            memory_facts 一律留空数组：闲聊不存记忆。'
+            - 回应之后另起一段，放一个 json 代码块，程序要解析它，除此之外不要再输出别的文字。这个 JSON 对象包含三个字段：answer 写给用户的回应；mode
+            固定写 chat；memory_facts 固定是空数组（闲聊不存记忆）。'
         - role: user
           text: '{{#sys.query#}}'
         retry_config:
@@ -4784,16 +4810,9 @@ workflow:
             5. content 写成一句能脱离上下文独立读懂的话，写清判断本身和它的边界，不要用模糊语气词打头。
 
 
-            输出：只输出一个 JSON 代码块，不要任何其他文字：
-
-            ```json
-
-            {"items": [{"layer": "profile|pattern|inference", "key": "小写英文短标识", "name":
-            "中文名", "content": "一句概括", "evidence": "用户原话片段", "confidence": "强|中|弱"}]}
-
-            ```
-
-            没有就输出 {"items": []}。'
+            输出：只输出一个 json 代码块，不要任何其他文字。这个 JSON 对象只有一个字段 items，它是数组，每一条包含 layer（写 profile、pattern、inference
+            里的一个词）、key（小写英文短标识，系统会自动补层级前缀）、name（中文名）、content（一句概括）、evidence（用户原话片段）、confidence（强、中、弱
+            里的一个）。没有就输出空数组。'
         - role: user
           text: '【当前长期记忆上下文】
 
@@ -4805,7 +4824,7 @@ workflow:
             {{#conversation.recent_turns#}}
 
 
-            请按格式输出。'
+            请按要求输出。'
         selected: false
         title: 画像增量分析
         type: llm
